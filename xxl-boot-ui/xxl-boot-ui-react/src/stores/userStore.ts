@@ -76,8 +76,9 @@ export const useUserStore = create<UserState>()((set, get) => ({
   logout: async () => {
     try {
       await authApi.logout();
-    } catch {
-      // 忽略服务端登出异常，继续清理本地状态
+    } catch (error) {
+      // 服务端登出异常不阻断本地退出：过期登录态仍需清理本地 token 并完成跳转
+      console.warn('[logout] 服务端退出登录失败，继续清理本地登录态', error);
     }
     removeToken();
     set({ currentUser: undefined, menuData: [] });

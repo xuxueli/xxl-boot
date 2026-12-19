@@ -112,17 +112,18 @@ const useUserStore = defineStore('user', {
      * 退出登录：服务端登出，清空本地 token 与用户状态
      */
     logout() {
-      return new Promise<void>((resolve, reject) => {
+      return new Promise<void>((resolve) => {
         authApi.logout()
-          .then(() => {
+          .catch((error) => {
+            // 服务端登出异常不阻断本地退出：过期登录态仍需清理本地 token 并完成跳转
+            console.warn('[logout] 服务端退出登录失败，继续清理本地登录态', error)
+          })
+          .finally(() => {
             this.token = ''
             this.roles = []
             this.permissions = []
             removeToken()
             resolve()
-          })
-          .catch((error) => {
-            reject(error)
           })
       })
     },
