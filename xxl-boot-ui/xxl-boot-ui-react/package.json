@@ -31,7 +31,7 @@
     "@tanstack/react-query": "5.108.2",
     "antd": "6.7.1",
     "antd-style": "4.1.0",
-    "axios": "1.21.1",
+    "axios": "1.22.0",
     "clsx": "2.1.1",
     "dayjs": "1.11.23",
     "dompurify": "3.4.18",
