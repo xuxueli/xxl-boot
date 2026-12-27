@@ -82,6 +82,11 @@
     "resetSetting": "Reset Settings",
     "settingSaved": "Settings saved",
     "settingReset": "Settings reset",
+    "settingDrawer": {
+      "pagestyle": "Overall Style",
+      "pagestyleLight": "Light Style",
+      "pagestyleRealDark": "Dark Style"
+    },
     "header": {
       "profile": "Profile",
       "theme": "Theme Settings",

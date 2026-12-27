@@ -5,6 +5,7 @@
  */
 import type { SettingDrawerProps } from '@ant-design/pro-components';
 import { SettingDrawer } from '@ant-design/pro-components';
+import { gLocaleObject } from '@ant-design/pro-components/es/layout/locales/index.js';
 import { App, Button } from 'antd';
 import { t } from '@/i18n';
 import { useSettingsStore } from '@/stores/settingsStore';
@@ -18,6 +19,17 @@ const LayoutSettingDrawer = () => {
   const settingDrawerOpen = useSettingsStore((s) => s.settingDrawerOpen);
   /* 布局设置：传入面板回显当前配置 */
   const settings = useSettingsStore((s) => s.settings);
+  /* 界面语言：同步 SettingDrawer 内置文案的语言 */
+  const language = useSettingsStore((s) => s.language);
+
+  // SettingDrawer 未提供 locale 入参且默认按浏览器语言取文案，这里按其语言来源同步应用语言并覆盖定制文案
+  (window as unknown as { g_locale?: string }).g_locale =
+    language === 'zh' ? 'zh-CN' : 'en-US';
+  Object.assign(gLocaleObject(), {
+    'app.setting.pagestyle': t('layout.settingDrawer.pagestyle'),
+    'app.setting.pagestyle.light': t('layout.settingDrawer.pagestyleLight'),
+    'app.setting.pagestyle.realdark': t('layout.settingDrawer.pagestyleRealDark'),
+  });
 
   return (
     <SettingDrawer

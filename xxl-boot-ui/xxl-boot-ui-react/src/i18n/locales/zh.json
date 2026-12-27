@@ -82,6 +82,11 @@
     "resetSetting": "重置设置",
     "settingSaved": "设置已保存",
     "settingReset": "设置已重置",
+    "settingDrawer": {
+      "pagestyle": "整体风格",
+      "pagestyleLight": "亮色风格",
+      "pagestyleRealDark": "暗色风格"
+    },
     "header": {
       "profile": "个人中心",
       "theme": "主题设置",
