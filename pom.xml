@@ -27,7 +27,7 @@
         <maven.test.skip>true</maven.test.skip>
         <!-- plugin -->
         <maven-compiler-plugin.version>3.16.0</maven-compiler-plugin.version>
-        <maven-source-plugin.version>3.4.0</maven-source-plugin.version>
+        <maven-source-plugin.version>3.5.0</maven-source-plugin.version>
         <maven-javadoc-plugin.version>3.12.0</maven-javadoc-plugin.version>
         <maven-gpg-plugin.version>3.2.8</maven-gpg-plugin.version>
         <central-publishing-maven-plugin.version>0.12.0</central-publishing-maven-plugin.version>
@@ -35,7 +35,7 @@
         <slf4j-api.version>2.0.20</slf4j-api.version>
 
         <!-- spring -->
-        <spring-boot.version>4.2.0</spring-boot.version>
+        <spring-boot.version>4.2.1</spring-boot.version>
         <!-- mybatis & db -->
         <mybatis-spring-boot-starter.version>4.1.0</mybatis-spring-boot-starter.version>
         <mysql-connector-j.version>26.10.0</mysql-connector-j.version>
@@ -43,7 +43,7 @@
         <!-- xxl-sso -->
         <xxl-sso.version>2.5.0</xxl-sso.version>
         <!-- poi (excel ) -->
-        <poi.version>6.0.0</poi.version>
+        <poi.version>6.0.1</poi.version>
         <!-- ip2region -->
         <ip2region.version>3.3.8</ip2region.version>
     </properties>
