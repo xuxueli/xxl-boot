@@ -8,7 +8,7 @@
     <el-popover placement="bottom-end" :width="320" trigger="hover" popper-class="message-popover">
       <!-- popover 触发器 -->
       <template #reference>
-        <div class="right-menu-item hover-effect message-trigger">
+        <div class="message-trigger">
           <!-- 图标：铃铛 -->
           <SvgIcon icon-class="bell" />
           <!-- 未读数量角标 -->
@@ -136,18 +136,15 @@ function markAllRead() {
 <style lang="scss" scoped>
 .message-trigger {
   position: relative;
-  transform: translateX(-6px);
-
-  .svg-icon {
-    width: 1.2em;
-    height: 1.2em;
-    vertical-align: -0.2em;
-  }
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
 
   .message-badge {
     position: absolute;
-    top: 7px;
-    right: -3px;
+    top: -6px;
+    right: -8px;
     background: #f56c6c;
     color: #fff;
     border-radius: 10px;

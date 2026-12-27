@@ -291,10 +291,12 @@ watch(searchPool, (list) => {
 }
 
 .header-search {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
   .search-icon {
     cursor: pointer;
-    font-size: 18px;
-    vertical-align: middle;
   }
 }
 

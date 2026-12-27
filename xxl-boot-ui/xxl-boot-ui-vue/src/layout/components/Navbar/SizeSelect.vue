@@ -52,8 +52,9 @@ function handleSetSize(size: string) {
 
 <style lang="scss" scoped>
 .size-icon--style {
-  font-size: 18px;
-  line-height: 50px;
-  padding-right: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
 }
 </style>

@@ -23,7 +23,7 @@
     <!-- 顶部导航+Logo（顶部菜单模式） -->
     <template v-if="settingsStore.navType === 'top'">
       <!-- 侧边栏 Logo -->
-      <SidebarLogo v-show="settingsStore.sidebarLogo" :collapse="false"></SidebarLogo>
+      <SidebarLogo v-show="settingsStore.sidebarLogo" class="navbar-logo" :collapse="false"></SidebarLogo>
       <!-- 顶部菜单栏（顶部菜单模式-3） -->
       <TopBar id="topbar-container" class="topbar-container" />
     </template>
@@ -213,6 +213,12 @@ async function toggleTheme() {
   .hamburger-container {
     display: none !important;
   }
+
+  /* 顶部菜单模式：Logo 与项目名增加左侧留白，避免紧贴视口边缘 */
+  .navbar-logo {
+    flex-shrink: 0;
+    padding: 0 8px 0 16px;
+  }
 }
 
 .navbar {
@@ -272,12 +278,22 @@ async function toggleTheme() {
     }
 
     .right-menu-item {
-      display: inline-block;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
       padding: 0 8px;
       height: 100%;
       font-size: 18px;
       color: #5a5e66;
-      vertical-align: text-bottom;
+
+      // 统一右侧操作区图标尺寸与基线，避免各组件 SVG 大小不一致
+      :deep(.svg-icon) {
+        display: block;
+        width: 1em;
+        height: 1em;
+        vertical-align: middle;
+      }
 
       &.hover-effect {
         cursor: pointer;
@@ -289,9 +305,6 @@ async function toggleTheme() {
       }
 
       &.theme-switch-wrapper {
-        display: flex;
-        align-items: center;
-
         svg {
           transition: transform 0.3s;
 
