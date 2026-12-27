@@ -11,8 +11,7 @@
  *   this.$download.zip('/tool/codegen/batchGenCode', 'boot.zip')
  */
 import { ElLoading, ElMessage } from 'element-plus'
-import { saveAs } from 'file-saver'
-import type FileSaver from 'file-saver'
+import FileSaver from 'file-saver'
 import service, { getErrorMessage, type RequestConfig } from '@/utils/request'
 import { tansParams, blobValidate } from '@/utils/common'
 import modal from '@/utils/modal'
@@ -82,7 +81,7 @@ export default {
    * @param opts 可选配置项，透传给 file-saver
    */
   saveAs(text: Blob | string, name: string, opts?: FileSaver.FileSaverOptions) {
-    saveAs(text, name, opts)
+    FileSaver(text, name, opts)
   },
 
   /**
@@ -132,7 +131,7 @@ export function download(url: string, params: object, filename: string, config?:
       if (blobValidate(blobData)) {
         // 响应为正常文件内容，触发浏览器下载
         const blob = new Blob([blobData])
-        saveAs(blob, filename)
+        FileSaver(blob, filename)
       } else {
         // 服务端以 blob 格式返回了 JSON 错误报文
         const resText = await blobData.text()

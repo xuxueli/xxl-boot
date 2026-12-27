@@ -158,8 +158,15 @@ import beautifier from 'js-beautify'
 import { ElNotification } from 'element-plus'
 import { t } from '@/i18n'
 import { SvgIcon } from '@/components'
-import type { FormConf, FormItemConf } from '@/utils/generator/config'
-import { beautifierConf, formConf as formConfData, getInputComponents, getLayoutComponents, getSelectComponents } from '@/utils/generator/config'
+import {
+  beautifierConf,
+  formConf as formConfData,
+  getInputComponents,
+  getLayoutComponents,
+  getSelectComponents,
+  type FormConf,
+  type FormItemConf
+} from '@/utils/generator/config'
 import { cleanDrawingDefaultValue, drawingDefaultValue, initDrawingDefaultValue } from '@/utils/generator/drawingDefault'
 import { cssStyle, makeUpHtml, vueScript, vueTemplate } from '@/utils/generator/html'
 import { makeUpCss } from '@/utils/generator/css'

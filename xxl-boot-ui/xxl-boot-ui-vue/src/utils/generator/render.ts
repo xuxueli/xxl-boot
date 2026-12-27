@@ -2,9 +2,8 @@
  * 画布实时渲染组件（generator/render）
  * 通过 render 函数将画布上的组件配置（conf）渲染为真实 Element Plus 组件。
  */
-import { defineComponent, h } from 'vue'
+import { defineComponent, h, resolveComponent } from 'vue'
 import { makeMap } from '@/utils/generator/config'
-import { readonly, resolveComponent } from 'vue'
 
 const isAttr = makeMap(
   'accept,accept-charset,accesskey,action,align,alt,async,autocomplete,' +

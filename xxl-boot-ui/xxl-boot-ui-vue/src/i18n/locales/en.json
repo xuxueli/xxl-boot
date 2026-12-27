@@ -105,7 +105,6 @@
   },
   "layout": {
     "nav": {
-      "themeMode": "Theme Mode",
       "message": "Messages",
       "profile": "Profile",
       "layoutSetting": "Layout Settings",
@@ -137,13 +136,18 @@
     },
     "settings": {
       "navTitle": "Navigation Mode",
-      "themeTitle": "Theme Style",
+      "themeTitle": "Theme Settings",
       "layoutTitle": "Layout Configuration",
       "sideMenu": "Side Menu",
       "topMenu": "Top Menu",
       "mixMenu": "Mix Menu",
-      "iconCheck": "Icon: check",
       "themeColor": "Theme Color",
+      "themeMode": "Theme Mode",
+      "themeLight": "Light",
+      "themeDark": "Dark",
+      "sidebarTheme": "Sidebar Theme",
+      "sidebarDark": "Dark Sidebar",
+      "sidebarLight": "Light Sidebar",
       "enableTags": "Enable Tabs",
       "persistTags": "Persist Tabs",
       "showTagsIcon": "Show Tab Icons",

@@ -1,7 +1,7 @@
 <!--
   组件：Navbar（顶部导航栏）
   功能：根据 navType 切换不同导航模式（side=面包屑 / mix=MixTopBar / top=TopBar），
-        右侧渲染搜索、全屏、主题切换、通知、用户菜单等操作项
+        右侧渲染搜索、全屏、通知、用户菜单等操作项
   @author xuxueli 2026-12-27
 -->
 <template>
@@ -42,13 +42,6 @@
         <HeaderSearch id="header-search" class="right-menu-item" />
         <!-- 全屏 -->
         <Screenfull id="screenfull" class="right-menu-item hover-effect" />
-        <!-- 主题 -->
-        <el-tooltip :content="t('layout.nav.themeMode')" effect="dark" placement="bottom">
-          <div class="right-menu-item hover-effect theme-switch-wrapper" @click="toggleTheme">
-            <SvgIcon v-if="settingsStore.isDark" icon-class="sunny" />
-            <SvgIcon v-if="!settingsStore.isDark" icon-class="moon" />
-          </div>
-        </el-tooltip>
         <!-- 通知 -->
         <el-tooltip :content="t('layout.nav.message')" effect="dark" placement="bottom">
           <HeaderMessage id="header-message" class="right-menu-item hover-effect" />
@@ -104,9 +97,7 @@ import HeaderSearch from './HeaderSearch.vue'
 import HeaderMessage from './HeaderMessage.vue'
 import { useAppStore, useUserStore, useSettingsStore } from '@/store'
 import defaultSettings from '@/default-settings'
-import { nextTick } from 'vue'
 import { t } from '@/i18n'
-import { SvgIcon } from '@/components'
 
 const appStore = useAppStore()
 const userStore = useUserStore()
@@ -157,56 +148,6 @@ function logout() {
 const emits = defineEmits(['setLayout'])
 function setLayout() {
   emits('setLayout')
-}
-
-/*
- * 主题切换：浅色、暗色
- *   - 支持 View Transition API 实现圆形扩散动画
- *   - fallback 分支（无 API / 减少动效模式）：直接切换
- *   - animation 分支：startViewTransition + clipPath 圆形过渡，固定从左上角扩散
- */
-async function toggleTheme() {
-  const wasDark = settingsStore.isDark
-
-  const isReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  const isSupported = document.startViewTransition && !isReducedMotion
-
-  /* fallback：降级到直接切换 */
-  if (!isSupported) {
-    settingsStore.toggleTheme()
-    return
-  }
-
-  /* animation：圆形扩散过渡动画 */
-  try {
-    const transition = document.startViewTransition!(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 10))
-      settingsStore.toggleTheme()
-      await nextTick()
-    })
-    await transition.ready
-
-    /* 固定起点：左上角，向外扩散的 clipPath 动画 */
-    const x = 0
-    const y = 0
-    const endRadius = Math.hypot(window.innerWidth, window.innerHeight)
-    const clipPath = [`circle(0px at ${x}px ${y}px)`, `circle(${endRadius}px at ${x}px ${y}px)`]
-    document.documentElement.animate(
-      {
-        clipPath: !wasDark ? [...clipPath].reverse() : clipPath
-      },
-      {
-        duration: 650,
-        easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
-        fill: 'forwards',
-        pseudoElement: !wasDark ? '::view-transition-old(root)' : '::view-transition-new(root)'
-      }
-    )
-    await transition.finished
-  } catch (error) {
-    console.warn('View transition failed, falling back to immediate toggle:', error)
-    settingsStore.toggleTheme()
-  }
 }
 </script>
 
@@ -293,6 +234,13 @@ async function toggleTheme() {
         vertical-align: middle;
       }
 
+      // 搜索与全屏图标图形占满整个 viewBox，视觉上偏大，按比例缩小以对齐铃铛/用户图标
+      &#header-search :deep(.svg-icon),
+      &#screenfull :deep(.svg-icon) {
+        width: 0.85em;
+        height: 0.85em;
+      }
+
       &.hover-effect {
         cursor: pointer;
         transition: background 0.3s;
@@ -302,15 +250,6 @@ async function toggleTheme() {
         }
       }
 
-      &.theme-switch-wrapper {
-        svg {
-          transition: transform 0.3s;
-
-          &:hover {
-            transform: scale(1.15);
-          }
-        }
-      }
     }
 
     .avatar-container {

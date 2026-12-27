@@ -55,8 +55,7 @@ import { getAuthHeaders } from '@/utils/auth'
 import { download } from '@/utils/download'
 import modal from '@/utils/modal'
 import { t } from '@/i18n'
-import { ElMessageBox } from 'element-plus'
-import type { UploadFile, UploadFiles } from 'element-plus'
+import { ElMessageBox, type UploadFile, type UploadFiles } from 'element-plus'
 import { computed, nextTick, ref } from 'vue'
 
 /**

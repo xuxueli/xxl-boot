@@ -57,6 +57,11 @@ export default {
   theme: '#3c8dbc',
 
   /**
+   * 暗黑模式：true=深色、false=浅色
+   */
+  isDark: false,
+
+  /**
    * 标签页/tagsView：是否启用
    */
   tagsView: true,

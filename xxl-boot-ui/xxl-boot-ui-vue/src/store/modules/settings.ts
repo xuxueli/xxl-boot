@@ -10,19 +10,19 @@ import { nextTick } from 'vue'
 import defaultSettings from '@/default-settings'
 import type { AppSize, NavType } from '@/types'
 import { t, setLang, getLang } from '@/i18n'
-import { useDark, useToggle } from '@vueuse/core'
 import { handleThemeStyle } from '@/utils/theme'
 import { authApi } from '@/modules/framework/auth/api'
 
-// 初始化暗黑模式：跟随系统
-const isDark = useDark({
-  storageKey: 'boot-layout-dark'
-})
-// 切换暗黑模式：联动更新
-const toggleDark = useToggle(isDark)
-
 // 持久化存储Key：localStorage key constant （部署设置）
 const LAYOUT_SETTING_KEY = 'boot-layout-setting'
+
+/**
+ * 应用主题模式与主题色到全局
+ */
+function applyTheme(isDark: boolean, theme: string) {
+  document.documentElement.classList.toggle('dark', isDark)
+  nextTick(() => handleThemeStyle(theme))
+}
 
 /** 系统设置状态 */
 interface SettingsState {
@@ -70,6 +70,7 @@ const CONFIGURABLE_KEYS = [
   'navType',
   'sideTheme',
   'theme',
+  'isDark',
   'tagsView',
   'tagsViewPersist',
   'tagsIcon',
@@ -102,8 +103,6 @@ const useSettingsStore = defineStore('settings', {
   state: (): SettingsState => ({
     // 菜单标题
     menuTitle: '',
-    // 暗黑模式-是否
-    isDark: isDark.value,
     // 系统配置：用户已保存配置优先，否则使用默认配置
     ...pickConfigurable({ ...defaultSettings, ...storageSetting }),
     // 界面语言：默认 zh（i18n 兜底），启动后由后端基础配置同步
@@ -118,12 +117,10 @@ const useSettingsStore = defineStore('settings', {
    */
   actions: {
     /**
-     * 初始化：应用主题样式
+     * 初始化：应用主题模式与主题样式（首屏渲染前同步执行，避免闪烁）
      */
     initSetting() {
-      nextTick(() => {
-        handleThemeStyle(this.theme)
-      })
+      applyTheme(this.isDark, this.theme)
     },
     /**
      * 持久化：将当前可配置项持久化到 localStorage
@@ -139,26 +136,14 @@ const useSettingsStore = defineStore('settings', {
 
       // 恢复到默认配置（$patch：合并状态变更）
       this.$patch(pickConfigurable(defaultSettings))
+      applyTheme(this.isDark, this.theme)
     },
     /**
-     * 切换：暗黑/明亮模式，重新应用主题样式以确保视觉效果正确更新
+     * 设置：暗黑/浅色模式
      */
-    toggleTheme() {
-      // 状态切换
-      this.isDark = !this.isDark
-      // 执行切换动作：包含修改DOM class操作
-      toggleDark()
-      // 异步变更：等待 DOM 更新，重新应用主题样式
-      nextTick(() => {
-        // 主题样式设置
-        handleThemeStyle(this.theme)
-      })
-    },
-    /**
-     * 设置：侧边主题（ 'theme-dark'/'theme-light'），集中处理更新逻辑
-     */
-    setSideTheme(val: string) {
-      this.sideTheme = val
+    setDark(val: boolean) {
+      this.isDark = val
+      applyTheme(val, this.theme)
     },
     /**
      * 设置：主题色
@@ -170,12 +155,6 @@ const useSettingsStore = defineStore('settings', {
       nextTick(() => {
         handleThemeStyle(this.theme)
       })
-    },
-    /**
-     * 设置：标签页持久化选项
-     */
-    setTagsViewPersist(val: boolean) {
-      this.tagsViewPersist = val
     },
     /**
      * 设置：动态标题开关
@@ -200,14 +179,6 @@ const useSettingsStore = defineStore('settings', {
       } else {
         document.title = t('app.title')
       }
-    },
-    /**
-     * 设置：导航栏类型
-     *
-     * @param val - 导航栏类型（side / mix / top）
-     */
-    setNavType(val: NavType) {
-      this.navType = val
     },
     /**
      * 加载系统基础配置（界面语言、登录验证码开关）

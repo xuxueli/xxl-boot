@@ -105,7 +105,6 @@
   },
   "layout": {
     "nav": {
-      "themeMode": "主题模式",
       "message": "消息通知",
       "profile": "个人中心",
       "layoutSetting": "布局设置",
@@ -137,13 +136,18 @@
     },
     "settings": {
       "navTitle": "导航模式",
-      "themeTitle": "主题风格",
+      "themeTitle": "主题设置",
       "layoutTitle": "系统布局配置",
       "sideMenu": "左侧菜单",
       "topMenu": "顶部菜单",
       "mixMenu": "混合菜单",
-      "iconCheck": "图标: check",
       "themeColor": "主题颜色",
+      "themeMode": "主题模式",
+      "themeLight": "浅色",
+      "themeDark": "深色",
+      "sidebarTheme": "侧边栏主题",
+      "sidebarDark": "深色侧边栏",
+      "sidebarLight": "浅色侧边栏",
       "enableTags": "开启标签页",
       "persistTags": "持久化标签页",
       "showTagsIcon": "显示标签页图标",

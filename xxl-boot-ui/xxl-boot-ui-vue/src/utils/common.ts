@@ -39,7 +39,6 @@
  *   parseTime(new Date(), '{y}-{m}-{d}')  // 日期格式化
  *   handleTree(list)                        // 扁平数组转树形
  */
-import { h } from 'vue'
 import { t as i18nT } from '@/i18n'
 
 /* 星期键映射：与 t('common.time.weekSun') 等对应 */

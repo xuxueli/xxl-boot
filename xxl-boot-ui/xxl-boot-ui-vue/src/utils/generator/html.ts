@@ -3,8 +3,7 @@
  * 根据表单配置生成 <el-form> 相关 Vue 模板字符串。
  */
 
-import { trigger } from './config'
-import type { FormConf, FormItemConf } from './config'
+import { trigger, type FormConf, type FormItemConf } from './config'
 
 let confGlobal: (FormConf & { fields: FormItemConf[] }) | null
 let someSpanIsNot24 = false

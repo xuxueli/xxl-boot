@@ -539,14 +539,12 @@
 
 <script setup lang="ts">
 import { t } from '@/i18n'
-import type { FormConf, FormItemConf } from '@/utils/generator/config'
 import draggable from 'vuedraggable'
 import { isNumberStr } from '@/utils/common'
 import IconsDialog from './IconsDialog.vue'
 import TreeNodeDialog from './TreeNodeDialog.vue'
-import { getInputComponents, getSelectComponents } from '@/utils/generator/config'
-import { computed, inject, ref, resolveComponent } from 'vue'
-import type { PropType, Ref } from 'vue'
+import { getInputComponents, getSelectComponents, type FormConf, type FormItemConf } from '@/utils/generator/config'
+import { computed, inject, ref, resolveComponent, type PropType, type Ref } from 'vue'
 import type { RenderContentContext, RenderContentFunction } from 'element-plus'
 import { SvgIcon } from '@/components'
 
