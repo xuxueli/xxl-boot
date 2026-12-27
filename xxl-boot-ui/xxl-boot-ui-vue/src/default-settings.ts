@@ -15,7 +15,7 @@ export default {
   /**
    * 版本
    */
-  version: '2.3.1-SNAPSHOT',
+  version: '2.3.1',
 
   /**
    * 首页路径
