@@ -8,6 +8,7 @@
 import { defineStore } from 'pinia'
 import { nextTick } from 'vue'
 import defaultSettings from '@/default-settings'
+import type { NavType } from '@/types'
 import { t, setLang, getLang } from '@/i18n'
 import { useDark, useToggle } from '@vueuse/core'
 import { handleThemeStyle } from '@/utils/theme'
@@ -15,7 +16,7 @@ import { authApi } from '@/modules/framework/auth/api'
 
 // 初始化暗黑模式：跟随系统
 const isDark = useDark({
-  storageKey: 'boot-layout-dark', 
+  storageKey: 'boot-layout-dark'
 })
 // 切换暗黑模式：联动更新
 const toggleDark = useToggle(isDark)
@@ -32,7 +33,7 @@ interface SettingsState {
   /** 布局配置：启用开关 */
   showSettings: boolean
   /** 菜单导航模式：side=左侧、mix=混合、top=顶部 */
-  navType: string
+  navType: NavType
   /** 侧边栏主题：theme-dark / theme-light */
   sideTheme: string
   /** 主题颜色 */
@@ -168,7 +169,7 @@ const useSettingsStore = defineStore('settings', {
       })
     },
     /**
-     * 设置：标签页持久化选项，并在关闭持久化时清理标签页缓存
+     * 设置：标签页持久化选项
      */
     setTagsViewPersist(val: boolean) {
       this.tagsViewPersist = val
@@ -202,7 +203,7 @@ const useSettingsStore = defineStore('settings', {
      *
      * @param val - 导航栏类型（side / mix / top）
      */
-    setNavType(val: string) {
+    setNavType(val: NavType) {
       this.navType = val
     },
     /**

@@ -5,7 +5,8 @@
  *  2、组件目录结构说明：
  *  <pre>
  *      layout/index.vue（根布局）
- *        ├── Sidebar     ← 左侧菜单（Logo + 菜单树）
+ *        ├── Sidebar     ← side 模式侧边栏（SidebarShell + 全量菜单）
+ *        ├── MixSidebar  ← mix 模式侧边栏（SidebarShell + 独立 mix 菜单数据）
  *        ├── Navbar      ← 顶部导航栏（含3种导航模式、功能图标）
  *        ├── TagsView    ← 多标签页
  *        ├── AppMain     ← 主内容区（路由出口 + 底部版权）
@@ -21,5 +22,6 @@ export { default as Navbar } from './Navbar/index.vue'
 export { default as Settings } from './Settings/index.vue'
 export { default as TagsView } from './TagsView/index.vue'
 export { default as Sidebar } from './Sidebar/index.vue'
+export { default as MixSidebar } from './Sidebar/MixSidebar.vue'
 export { default as InnerLink } from './InnerLink/index.vue'
 export { default as ParentView } from './ParentView/index.vue'

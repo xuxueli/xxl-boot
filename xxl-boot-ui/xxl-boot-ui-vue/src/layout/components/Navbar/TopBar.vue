@@ -1,28 +1,29 @@
 <!--
   组件：TopBar（顶部菜单栏 - 导航模式 top）
-  功能：navType='top' 时在顶部渲染一级菜单，超出数量折叠到"更多"。
-        点击切换左侧联动侧边栏子菜单。
+  功能：navType='top' 时在顶部渲染完整菜单树，超出数量折叠到"更多"
+  @author xuxueli 2026-12-27
 -->
 <template>
   <!-- 水平 el-menu，不启用溢出省略，通过 visibleNumber 手动折叠 -->
   <el-menu class="topbar-menu" :ellipsis="false" :default-active="activeMenu" :active-text-color="theme" mode="horizontal">
     <!-- 可见的一级菜单项：前 N 条 -->
-    <SidebarItem :key="route.path + index" v-for="(route, index) in topMenus" :item="route" :base-path="route.path" />
+    <SidebarItem :key="(route.path || '') + index" v-for="(route, index) in topMenus" :item="route" :base-path="route.path" />
 
     <!-- 超出的菜单：折叠到"更多"下拉中 -->
     <el-sub-menu index="more" class="el-sub-menu__hide-arrow" v-if="moreRoutes.length > 0">
       <template #title>
         <span>{{ t('common.more') }}</span>
       </template>
-      <SidebarItem :key="route.path + index" v-for="(route, index) in moreRoutes" :item="route" :base-path="route.path" />
+      <SidebarItem :key="(route.path || '') + index" v-for="(route, index) in moreRoutes" :item="route" :base-path="route.path" />
     </el-sub-menu>
   </el-menu>
 </template>
 
 <script setup lang="ts">
 import SidebarItem from '../Sidebar/SidebarItem.vue'
-import { filterMenuRoutes, useVisibleMenuCount } from '@/utils/menu'
+import { filterMenuRoutes, resolveActiveMenu, useVisibleMenuCount } from '@/utils/menu'
 import { useRoutesStore, useSettingsStore } from '@/store'
+import type { RouteData } from '@/store/modules/routes'
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { t } from '@/i18n'
@@ -36,29 +37,24 @@ const theme = computed(() => settingsStore.theme)
 const { visibleNumber } = useVisibleMenuCount()
 
 /*
- * 当前激活菜单：优先取 meta.activeMenu（路由配置的激活项），否则取 route.path
+ * 当前激活菜单
  */
-const activeMenu = computed(() => {
-  const { meta, path } = route
-  if (meta.activeMenu) {
-    return meta.activeMenu
-  }
-  return path
-})
+const activeMenu = computed(() => resolveActiveMenu(route))
+
+/*
+ * 可见的一级菜单：过滤隐藏路由后按可见数量拆分
+ */
+const visibleMenus = computed<RouteData[]>(() => filterMenuRoutes(routesStore.fullRoutes))
 
 /*
  * 顶部一级菜单：取前 N 条可见路由（N 由容器宽度动态计算）
  */
-const topMenus = computed(() => {
-  return filterMenuRoutes(routesStore.fullRoutes).slice(0, visibleNumber.value) as { path: string }[]
-})
+const topMenus = computed(() => visibleMenus.value.slice(0, visibleNumber.value))
 
 /*
  * 超出折叠的更多菜单：取 visibleNumber 之后的路由
  */
-const moreRoutes = computed(() => {
-  return filterMenuRoutes(routesStore.fullRoutes).slice(visibleNumber.value) as { path: string }[]
-})
+const moreRoutes = computed(() => visibleMenus.value.slice(visibleNumber.value))
 </script>
 
 <style lang="scss">

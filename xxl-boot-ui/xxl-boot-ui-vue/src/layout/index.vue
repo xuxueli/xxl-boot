@@ -2,6 +2,8 @@
   Layout：布局主框架
   功能：整体页面骨架，组合侧边栏/顶部导航/标签页/主内容区/设置面板，
         处理桌面端与移动端布局切换、侧边栏收展联动、主题变量注入
+  导航模式：side=Sidebar + 面包屑、mix=MixSidebar + MixTopBar、top=无侧栏 + TopBar
+  @author xuxueli 2026-12-27
 -->
 <template>
   <div
@@ -14,13 +16,14 @@
     }"
   >
     <!-- 移动端遮罩：侧栏展开时显示，点击关闭侧栏 -->
-    <div v-if="device === 'mobile' && sidebar.opened" class="drawer-bg" @click="handleClickOutside" />
+    <div v-if="!sidebarHidden && device === 'mobile' && sidebar.opened" class="drawer-bg" @click="handleClickOutside" />
 
-    <!-- 侧边栏（左侧） -->
-    <Sidebar v-if="!sidebar.hide" class="sidebar-container" />
+    <!-- 侧边栏（左侧）：按导航模式渲染，top 模式无侧栏 -->
+    <MixSidebar v-if="settingsStore.navType === 'mix'" />
+    <Sidebar v-else-if="settingsStore.navType === 'side'" />
 
     <!-- 主内容区（中间） -->
-    <div :class="{ hasTagsView: needTagsView, sidebarHide: sidebar.hide }" class="main-container">
+    <div :class="{ hasTagsView: needTagsView, sidebarHide: sidebarHidden }" class="main-container">
       <!-- 固定头部（中间：顶部）：含导航栏和标签页 -->
       <div :class="{ 'fixed-header': fixedHeader }">
         <!-- 导航栏：含面包屑/菜单搜索/用户菜单等 -->
@@ -40,7 +43,7 @@
 
 <script setup lang="ts">
 import { useWindowSize } from '@vueuse/core'
-import { AppMain, Navbar, Settings, TagsView, Sidebar } from './components'
+import { AppMain, MixSidebar, Navbar, Settings, TagsView, Sidebar } from './components'
 import { useAppStore, useSettingsStore } from '@/store'
 import { computed, ref, watch } from 'vue'
 
@@ -48,6 +51,8 @@ const settingsStore = useSettingsStore()
 const appStore = useAppStore()
 const theme = computed(() => settingsStore.theme)
 const sidebar = computed(() => appStore.sidebar)
+/* 顶部导航模式下不展示侧边栏 */
+const sidebarHidden = computed(() => settingsStore.navType === 'top')
 const device = computed(() => appStore.device)
 const needTagsView = computed(() => settingsStore.tagsView)
 const fixedHeader = computed(() => settingsStore.fixedHeader)
@@ -62,7 +67,7 @@ const classObj = computed(() => ({
   mobile: device.value === 'mobile'
 }))
 
-const { width, height } = useWindowSize()
+const { width } = useWindowSize()
 const WIDTH = 992 // refer to Bootstrap's responsive design
 
 /*

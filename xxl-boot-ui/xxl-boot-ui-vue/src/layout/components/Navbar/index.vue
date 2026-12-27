@@ -1,16 +1,23 @@
 <!--
   组件：Navbar（顶部导航栏）
-  功能：根据 navType 切换不同导航模式（左侧菜单/混合菜单/顶部菜单），
+  功能：根据 navType 切换不同导航模式（side=面包屑 / mix=MixTopBar / top=TopBar），
         右侧渲染搜索、全屏、主题切换、布局尺寸、通知、用户菜单等操作项
+  @author xuxueli 2026-12-27
 -->
 <template>
   <div class="navbar" :class="'nav-' + settingsStore.navType">
-    <!-- 侧边栏折叠按钮 -->
-    <Hamburger id="hamburger-container" :is-active="appStore.sidebar.opened" class="hamburger-container" @toggleClick="toggleSideBar" />
+    <!-- 侧边栏折叠按钮：顶部菜单模式无侧栏，不渲染 -->
+    <Hamburger
+      v-if="settingsStore.navType !== 'top'"
+      id="hamburger-container"
+      :is-active="appStore.sidebar.opened"
+      class="hamburger-container"
+      @toggleClick="toggleSideBar"
+    />
 
     <!-- 面包屑导航：导航模式：
         side=左侧菜单（显示面包屑）
-        mix=混合模式（显示 TopBarMix）
+        mix=混合模式（显示 MixTopBar）
         top=顶部菜单模式（显示 SidebarLogo + TopBar）
     -->
 
@@ -18,13 +25,13 @@
     <Breadcrumb v-if="settingsStore.navType === 'side'" id="breadcrumb-container" class="breadcrumb-container" />
 
     <!-- 顶部导航（混合模式） -->
-    <TopBarMix v-if="settingsStore.navType === 'mix'" id="topmenu-container" class="topmenu-container" />
+    <MixTopBar v-if="settingsStore.navType === 'mix'" id="topmenu-container" class="topmenu-container" />
 
     <!-- 顶部导航+Logo（顶部菜单模式） -->
     <template v-if="settingsStore.navType === 'top'">
       <!-- 侧边栏 Logo -->
       <SidebarLogo v-show="settingsStore.sidebarLogo" class="navbar-logo" :collapse="false"></SidebarLogo>
-      <!-- 顶部菜单栏（顶部菜单模式-3） -->
+      <!-- 顶部菜单栏 -->
       <TopBar id="topbar-container" class="topbar-container" />
     </template>
 
@@ -92,7 +99,7 @@
 <script setup lang="ts">
 import { ElMessageBox } from 'element-plus'
 import Breadcrumb from './Breadcrumb.vue'
-import TopBarMix from './TopBarMix.vue'
+import MixTopBar from './MixTopBar.vue'
 import TopBar from './TopBar.vue'
 import SidebarLogo from '../Sidebar/SidebarLogo.vue'
 import Hamburger from './Hamburger.vue'
@@ -210,10 +217,6 @@ async function toggleTheme() {
 
 <style lang="scss" scoped>
 .navbar.nav-top {
-  .hamburger-container {
-    display: none !important;
-  }
-
   /* 顶部菜单模式：Logo 与项目名增加左侧留白，避免紧贴视口边缘 */
   .navbar-logo {
     flex-shrink: 0;

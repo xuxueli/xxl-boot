@@ -2,23 +2,15 @@
  * 菜单领域工具模块（menu.ts）
  *
  * 职责：
- *   - 提供"后端路由树 → UI 菜单渲染"所需的工具，供 Sidebar、TopBar、TopBarMix、HeaderSearch 等组件复用；
- *   - 收敛"菜单/目录"判断、包裹节点提升、子路由拍平、路径解析、递归查找、可见菜单数量计算等重复逻辑；
+ *   - 提供"后端路由树 → UI 菜单渲染"所需的工具，供 Sidebar、TopBar、MixTopBar、MixSidebar、HeaderSearch 等组件复用；
+ *   - 收敛隐藏菜单过滤、包裹节点提升、激活菜单解析、路径解析、菜单搜索、可见菜单数量计算等公共逻辑；
  *   - 包含纯函数（无状态、无副作用）与组合式函数 useVisibleMenuCount（顶部可见菜单数量计算）。
+ * @author xuxueli 2026-12-27
  */
 import { isExternal, isHttp } from '@/utils/validate'
 import { getNormalPath } from '@/utils/common'
 import type { RouteData } from '@/store/modules/routes'
 import { onBeforeUnmount, onMounted, ref } from 'vue'
-
-/**
- * 判断顶级菜单是否为"菜单"（自身即页面，无真实下级菜单可展开）
- *   - 根节点"菜单"由后端构建为 meta=null 的包装节点，包裹单个模拟子路由，属叶节点；
- *   - 根节点"目录" meta 存在，需展开左侧菜单展示下级子菜单。
- */
-export function isLeafMenu(route: RouteData): boolean {
-  return !route.meta
-}
 
 /**
  * 过滤隐藏菜单（hidden 标记为 true 的路由不展示）
@@ -42,77 +34,13 @@ export function promoteSingleChildRoutes(routes: RouteData[]): RouteData[] {
 }
 
 /**
- * 拍平一级子路由列表，补充 parentPath 指向父级路由
- *   - 用于 mix 模式下"顶级目录 → 左侧子菜单"的联动匹配；
- *   - 语义：仅取每一级顶级菜单的直接 children，与 mix 联动过滤所需数据一致。
+ * 解析当前激活菜单路径：优先取 meta.activeMenu，否则取 route.path
+ *
+ * @param route 当前路由
+ * @returns 激活菜单路径
  */
-export function flattenChildrenRoutes(routes: RouteData[]): RouteData[] {
-  const children: RouteData[] = []
-  routes.forEach((menu) => {
-    if (!menu.children) return
-    menu.children.forEach((child) => {
-      if (child.parentPath === undefined) {
-        child.parentPath = menu.path
-      }
-      children.push(child)
-    })
-  })
-  return children
-}
-
-/**
- * 判断 targetPath 是否匹配 route 的子孙路由路径
- *   - 递归：先查直接子路由，再查孙子路由；
- *   - 匹配条件：targetPath === child.path 或 targetPath 以 child.path + '/' 或 '?' 开头。
- */
-export function matchMenuDescendant(route: RouteData, targetPath: string): boolean {
-  if (!route.children) return false
-  for (const child of route.children) {
-    if (!child.path) continue
-
-    /* 子节点检测：精确匹配 | 子路径匹配（含 / 和 ? 两种情况） */
-    if (targetPath === child.path || targetPath.startsWith(child.path + '/') || targetPath.startsWith(child.path + '?')) {
-      return true
-    }
-
-    /* 孙子节点检测：递归 */
-    if (child.children && matchMenuDescendant(child, targetPath)) {
-      return true
-    }
-  }
-  return false
-}
-
-/**
- * 在顶级菜单树中递归查找包含指定路由的顶级菜单对象
- *   - 遍历顶级菜单，对每个菜单调用 matchMenuDescendant 判断当前路径是否在其子孙中；
- *   - 命中时返回顶级菜单对象本身，供调用方判断是"菜单"还是"目录"。
- */
-export function findActiveTopMenu(routes: RouteData[], currentPath: string): RouteData | null {
-  for (const menu of routes) {
-    if (menu.hidden) continue
-    if (menu.path === '/') continue
-    if (matchMenuDescendant(menu, currentPath)) {
-      return menu
-    }
-  }
-  return null
-}
-
-/**
- * 在路由树中递归查找指定路径的路由节点
- *   - 用于跳转前读取 route.query 等元信息；
- *   - 匹配条件：route.path === targetPath。
- */
-export function findMenuByPath(routes: RouteData[], targetPath: string): RouteData | null {
-  for (const route of routes) {
-    if (route.path === targetPath) return route
-    if (route.children) {
-      const found = findMenuByPath(route.children, targetPath)
-      if (found) return found
-    }
-  }
-  return null
+export function resolveActiveMenu(route: { path: string; meta?: { activeMenu?: string } }): string {
+  return route.meta?.activeMenu || route.path
 }
 
 /**
@@ -222,7 +150,7 @@ export function resolveMenuSearchItems(routes: RouteData[], basePath = '', prefi
 /**
  * 组合式函数：顶部可见菜单数量（useVisibleMenuCount）
  *   - 根据容器宽度动态计算顶部可显示的菜单数量，超出部分折叠到"更多"下拉；
- *   - 供 TopBar、TopBarMix 顶部导航复用。
+ *   - 供 TopBar、MixTopBar 顶部导航复用。
  *
  * @param defaultValue - 初始可见数量，挂载后立即根据容器宽度重新计算
  * @returns visibleNumber：可见菜单数量（响应式）
