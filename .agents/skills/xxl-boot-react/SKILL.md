@@ -83,7 +83,7 @@ xxl-boot-ui/xxl-boot-ui-react/src
 | `system/config/api/index.ts` | `{business}Api` 命名空间、方法顺序、分页参数在 API 内转换 | 4.4 |
 | `system/config/pages/index.tsx` | `PageContainer + ProTable`、分区注释、勾选、工具栏、删除 | 4.5 |
 | `system/config/pages/FormModal.tsx` | 受控 `ModalForm`、内联 props、提交与复位、禁止遮罩关闭 | 4.6 |
-| `src/assets/styles/global.css` | ProTable 工具栏全局左对齐，页面不再各自维护样式 | 4.5 |
+| `src/assets/styles/global.css` | ProTable 工具栏全局左对齐，页面无需重复维护样式 | 4.5 |
 | `system/message/pages/{MessageDetail,ReadUsersDialog}` | 受控 Drawer / Modal + Table（进阶） | 4.7 |
 | 后端 `framework/.../system/Config*` | 文件清单、接口契约、校验、Mapper XML | 五 |
 
@@ -133,7 +133,7 @@ xxl-boot-ui/xxl-boot-ui-react/src
 | 命名空间 | 优先 `declare namespace API { ... }`，多文件自动合并；文件含 `import` 时必须用 `declare global { namespace API { ... } }` 并保留 `export {}` |
 | 实体 | `type Xxx = { ... }`，对应后端 Entity/DTO；字段可选 |
 | 关联实体 | 同一文件内追加 `type XxxItem` / `type XxxRead` |
-| 查询类型 | 分页列表只保留 `API.XxxQuery`（`current/pageSize` + 筛选项），分页字段在 `api.pageList` 内转换，不再派生 `ListQuery` 等中间类型；树形/不分页接口只保留筛选项 |
+| 查询类型 | 分页列表只保留 `API.XxxQuery`（`current/pageSize` + 筛选项），分页字段在 `api.pageList` 内转换；树形/不分页接口只保留筛选项 |
 | 表单类型 | 可编辑模块一律抽 `API.XxxForm = Pick<Xxx, 可编辑字段>`，避免页面回传 `addTime/updateTime` 等只读字段；只读模块不造 Form |
 
 ```ts
@@ -659,6 +659,16 @@ export default FormModal;
 | 字典 | 无 React 版 `useDict`；用 `dictApi.loadDictItem(type)` + `useEffect/useState` 或 ProForm `request` |
 | 复用 | 优先 `@/hooks`、`@/components`、`@/utils`（请求 `request`）；同一逻辑第三次出现才新增 Hook |
 
+**平台布局与主题设置面板（`layouts/components/LayoutSettingDrawer`、`ThemeColorPicker`）**
+
+- 面板基于 pro-components `SettingDrawer`；排序、分组与内部 DOM 覆盖统一放在 `LayoutSettingDrawer` 的
+  `createGlobalStyle`，`ThemeColorPicker` 只保留自身弹框相关隐藏样式，不重复写区块布局。
+- 覆盖第三方组件内部样式时用 `SettingDrawer` 稳定的业务 class，避免依赖会随语言变化的标题文案；
+  必须 `!important` 时按既有约定补 `biome-ignore` 原因说明。
+- 面板随 `navTheme === 'realDark'` 切换 antd 暗色算法，标题颜色用 `inherit` 或 token，禁止硬编码黑色。
+- `createGlobalStyle` 中的动态文案（如 `::before content`）不得在模块顶层调用 `t()`；通过组件 props 在渲染期传入，
+  保证根组件 `key={language}` 重挂载后文案同步更新。
+
 ### 4.9 注释与结构
 
 - 文件头用 JSDoc：`@fileoverview` + 功能 + `@description`（可选）+ `@author 作者 yyyy-MM-dd`。
@@ -904,6 +914,8 @@ cd xxl-boot-ui/xxl-boot-ui-react && npm run type-check && npm run build
 | Hooks | `xxl-boot-ui/xxl-boot-ui-react/src/hooks/{useEnumOption,usePermission}.ts` |
 | 全局类型 | `xxl-boot-ui/xxl-boot-ui-react/src/types/index.d.ts` |
 | 全局样式 | `xxl-boot-ui/xxl-boot-ui-react/src/assets/styles/global.css` |
+| 主题设置面板 | `xxl-boot-ui/xxl-boot-ui-react/src/layouts/components/LayoutSettingDrawer/index.tsx` |
+| 主题色选择器 | `xxl-boot-ui/xxl-boot-ui-react/src/layouts/components/ThemeColorPicker/index.tsx` |
 | 路由定位 | `xxl-boot-ui/xxl-boot-ui-react/src/router/index.tsx` |
 | i18n | `xxl-boot-ui/xxl-boot-ui-react/src/i18n/index.ts`、`i18n/locales/{zh,en}.json` |
 | 后端范本 | `xxl-boot-api/.../framework/{controller/service/mapper/model}` 下 `Config*` |

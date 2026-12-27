@@ -42,7 +42,7 @@ const Settings: ProLayoutProps & {
   layout: 'mix',
 
   /**
-   * 侧边菜单类型：sub 菜单 / group 分组
+   * 侧边栏类型：sub 经典 / group 分组
    */
   siderMenuType: 'sub',
 

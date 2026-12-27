@@ -82,12 +82,12 @@ export const useSettingsStore = create<SettingsState>()((set, get) => ({
 
   /**
    * 更新布局设置
-   * 说明：与默认配置浅合并，避免外部传入的设置缺 title/logo 时被整体覆盖
+   * 说明：与当前设置合并，仅覆盖传入字段，避免局部更新丢失其他布局配置
    */
   setSettings: (settings) =>
-    set({
-      settings: { ...defaultSettings, ...settings },
-    }),
+    set((state) => ({
+      settings: { ...defaultSettings, ...state.settings, ...settings },
+    })),
 
   /**
    * 开关设置面板

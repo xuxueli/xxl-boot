@@ -59,8 +59,14 @@ const useStyles = createStyles(({ token, css }) => ({
     color: ${token.colorTextTertiary};
     margin-top: 4px;
   `,
+  msgList: css`
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: space-between;
+  `,
   msgItem: css`
-    padding: 12px 0;
+    padding: 10px 0;
     border-bottom: 1px solid ${token.colorBorderSecondary};
     cursor: pointer;
 
@@ -70,11 +76,12 @@ const useStyles = createStyles(({ token, css }) => ({
   `,
   msgTitle: css`
     font-size: 13px;
+    line-height: 20px;
     color: ${token.colorText};
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    margin-bottom: 6px;
+    margin-bottom: 4px;
   `,
   msgMeta: css`
     display: flex;
@@ -191,7 +198,7 @@ const Dashboard = () => {
     chart.setOption({
       animation: false, // 关闭开场动画，数据一次性渲染
       tooltip: { trigger: 'axis' },
-      grid: { left: 40, right: 20, bottom: 30, top: 20 },
+      grid: { left: 40, right: 20, bottom: 20, top: 12 },
       // X轴：日期，标签横向展示，过密时自动隐藏部分刻度
       xAxis: {
         type: 'category',
@@ -263,7 +270,14 @@ const Dashboard = () => {
       </div>
 
       {/* 第二排：折线图 + 消息列表 */}
-      <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
+      <div
+        style={{
+          display: 'flex',
+          gap: 16,
+          flexWrap: 'wrap',
+          alignItems: 'stretch',
+        }}
+      >
         <ProCard
           style={{ flex: 1, minWidth: 480, marginBottom: 20 }}
           title={t('dashboard.auditLog')}
@@ -283,17 +297,26 @@ const Dashboard = () => {
             </Radio.Group>
           }
         >
-          <div ref={chartRef} style={{ height: 320, width: '100%' }} />
+          <div ref={chartRef} style={{ height: 360, width: '100%' }} />
         </ProCard>
 
         <ProCard
-          style={{ width: 320, minWidth: 260, marginBottom: 20 }}
+          style={{
+            width: 320,
+            minWidth: 260,
+            marginBottom: 20,
+            display: 'flex',
+            flexDirection: 'column',
+          }}
+          styles={{
+            body: { flex: 1, display: 'flex', flexDirection: 'column' },
+          }}
           title={t('dashboard.msgTitle')}
         >
           {messages.length === 0 ? (
             <Empty description={t('dashboard.msgEmpty')} />
           ) : (
-            <div>
+            <div className={styles.msgList}>
               {messages.map((item) => (
                 <div
                   key={item.id}
@@ -306,7 +329,12 @@ const Dashboard = () => {
                       color={
                         categoryMap[item.category ?? -1]?.color || 'default'
                       }
-                      style={{ marginRight: 0 }}
+                      style={{
+                        marginRight: 0,
+                        paddingInline: 5,
+                        fontSize: 11,
+                        lineHeight: '18px',
+                      }}
                     >
                       {categoryMap[item.category ?? -1]?.text || item.category}
                     </Tag>

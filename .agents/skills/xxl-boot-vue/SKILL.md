@@ -43,10 +43,10 @@ description: 在 XXL-Boot 前后端分离的 Vue3 模式（xxl-boot-ui-vue 端�
 | side / top 菜单 | side 用 `fullRoutes` 全量；top 顶部渲染完整菜单树。`utils/menu.ts` 只放跨模式通用能力（隐藏过滤、包装节点提升、激活菜单解析、路径解析、搜索、可见数量） |
 | mix 菜单 | `MixTopBar` 只渲染一级菜单，选中写 `useMixMenuStore.activeTopPath`；`MixSidebar` 固定展示：一级菜单有可见子菜单展示下级，无子菜单（一级菜单/空目录）展示自身 |
 | mix 隔离与命名 | mix 派生只走 `utils/mixMenu.ts` + `store/modules/mixMenu.ts`；专属组件/模块用 `Mix` 前缀（`MixTopBar`、`MixSidebar`、`mixMenu`），不塞进通用 `Sidebar` / `utils/menu.ts`，不复用 side/top 菜单状态 |
-| 展示壳与空目录 | `SidebarShell` 仅接收 `menus / activeMenu / menuKey` 渲染展示；`SidebarItem` 递归渲染菜单树；目录是否空统一按「可见子菜单」（过滤 `hidden`）判断，空目录仅展示不可点击，Vue 与 React 一致 |
-| 组件尺寸 | 指 Element Plus 组件全局尺寸（`large / default / small`），非页面布局尺寸；`AppSize = 'large' \| 'default' \| 'small'` 定义在 `src/types/index.ts`，默认值在 `default-settings.ts` 的 `size`；状态收敛 `settingsStore.size` 并纳入 `CONFIGURABLE_KEYS`（随保存/重置持久化与还原）；仅 `Settings` 抽屉「系统布局配置」切换（标签页样式与固定 Header 之间单选组，i18n `layout.settings.componentSize`），由 `App.vue` 的 `el-config-provider :size` 响应式生效；不再单独持久化 localStorage、不刷新页面、顶栏不放入口 |
-| 主题设置 | `Settings` 抽屉「主题设置」分组按「主题模式（浅色/深色单选组，i18n `layout.settings.themeMode/themeLight/themeDark`）→ 主题颜色 → 侧边栏主题（深/浅缩略图，选中态与导航模式一致用主色边框高亮，不额外叠加勾选图标，i18n `layout.settings.sidebarTheme/sidebarDark/sidebarLight`）」排列；`settingsStore.isDark` 纳入 `CONFIGURABLE_KEYS`（随保存/重置持久化与还原），`setDark` 同步根节点 `dark` class 与 `handleThemeStyle`；`App.vue` setup 首屏渲染前调用 `initSetting()` 防闪烁；不再使用 `useDark` 独立持久化，顶栏不放入口 |
-| 设置抽屉写法 | 配置项直接 `v-model` 绑定 `settingsStore` 字段；纯赋值不建 setter action（如 `navType` / `sideTheme` / `tagsViewPersist`），有联动副作用（主题色、暗黑切换、动态标题、清标签页缓存）才用 Store action 或 computed setter；重复选项用数组 `v-for` 数据驱动，图标用 Element Plus 图标组件，禁止重复内联 SVG；无用 i18n key 随改动清理 |
+| 展示壳与空目录 | `SidebarShell` 仅接收 `menus / activeMenu / menuKey` 渲染展示；`SidebarItem` 递归渲染菜单树；目录是否空统一按「可见子菜单」（过滤 `hidden`）判断，空目录仅展示不可点击 |
+| 组件尺寸 | 指 Element Plus 组件全局尺寸（`large / default / small`），非页面布局尺寸；`AppSize` 定义在 `src/types/index.ts`，默认值在 `default-settings.ts` 的 `size`；状态收敛 `settingsStore.size` 并纳入 `CONFIGURABLE_KEYS`；仅 `Settings` 抽屉「系统布局配置」切换，由 `App.vue` 的 `el-config-provider :size` 生效 |
+| 主题设置 | `Settings` 抽屉「主题设置」分组按「主题模式 → 主题颜色 → 侧边栏主题」排列；`settingsStore.isDark` 纳入 `CONFIGURABLE_KEYS`，`setDark` 同步根节点 `dark` class 与 `handleThemeStyle`；`App.vue` 首屏渲染前调用 `initSetting()` 防闪烁 |
+| 设置抽屉写法 | 配置项直接 `v-model` 绑定 `settingsStore` 字段；纯赋值不建 setter action，有联动副作用（主题色、暗黑切换、动态标题、清标签页缓存）才用 Store action 或 computed setter；重复选项用数组 `v-for` 数据驱动，图标用 Element Plus 图标组件，禁止重复内联 SVG |
 
 ## 三、工程结构
 

@@ -85,7 +85,10 @@
     "settingDrawer": {
       "pagestyle": "Overall Style",
       "pagestyleLight": "Light Style",
-      "pagestyleRealDark": "Dark Style"
+      "pagestyleRealDark": "Dark Style",
+      "themeSettings": "Theme Settings",
+      "themeColor": "Theme Color",
+      "siderMenuType": "Sidebar Type"
     },
     "header": {
       "profile": "Profile",

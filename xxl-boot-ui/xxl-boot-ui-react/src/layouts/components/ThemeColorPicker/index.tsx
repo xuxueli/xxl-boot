@@ -14,19 +14,11 @@ import { useSettingsStore } from '@/stores/settingsStore';
 /**
  * 全局样式：覆盖 SettingDrawer / antd ColorPicker 内部 DOM（portal 渲染，需全局注入）
  *  - 隐藏 SettingDrawer 内置的 8 色板
- *  - 主题色区块改为「标签 + 选择器」水平一行
  *  - 隐藏 antd ColorPicker 内置的格式/色值/透明度输入行与模式切换条
  */
 const GlobalOverride = createGlobalStyle`
   .ant-pro-setting-drawer-theme-color {
     display: none;
-  }
-
-  .ant-pro-setting-drawer-drawer-content > div:has(.ant-pro-setting-drawer-theme-color) {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
   }
 
   .ant-color-picker-operation,
@@ -35,10 +27,10 @@ const GlobalOverride = createGlobalStyle`
   }
 `;
 
-/** 流行色板：Tailwind 500 级色板中精选，现代管理后台常用的 8 个主色 */
+/** 流行色板：前 2 个与 Vue 版预设主题色保持一致，其余为 Tailwind 500 级常用主色 */
 const trendyColors = [
-  '#1677ff' /* 拂晓蓝 */,
-  '#0ea5e9' /* 天蓝 */,
+  '#409eff' /* 蓝 */,
+  '#3c8dbc' /* 深蓝 */,
   '#14b8a6' /* 青 */,
   '#22c55e' /* 绿 */,
   '#eab308' /* 黄 */,
@@ -103,7 +95,7 @@ const ThemeColorPicker = () => {
   const { styles } = useStyles();
   const settingDrawerOpen = useSettingsStore((s) => s.settingDrawerOpen);
   const colorPrimary =
-    useSettingsStore((s) => s.settings.colorPrimary) ?? '#1677ff';
+    useSettingsStore((s) => s.settings.colorPrimary) ?? '#3c8dbc';
   /* 主题色区块元素：触发器注入点 */
   const [sectionEl, setSectionEl] = useState<HTMLElement | null>(null);
   /* 选择器实例版本：确认后自增，通过重挂载关闭弹框 */
