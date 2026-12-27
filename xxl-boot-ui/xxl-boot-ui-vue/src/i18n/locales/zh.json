@@ -106,7 +106,6 @@
   "layout": {
     "nav": {
       "themeMode": "主题模式",
-      "layoutSize": "布局大小",
       "message": "消息通知",
       "profile": "个人中心",
       "layoutSetting": "布局设置",
@@ -134,24 +133,24 @@
     "size": {
       "large": "较大",
       "default": "默认",
-      "small": "稍小",
-      "setting": "正在设置布局大小，请稍候..."
+      "small": "稍小"
     },
     "settings": {
-      "navTitle": "菜单导航设置",
-      "themeTitle": "主题风格设置",
+      "navTitle": "导航模式",
+      "themeTitle": "主题风格",
       "layoutTitle": "系统布局配置",
       "sideMenu": "左侧菜单",
       "topMenu": "顶部菜单",
       "mixMenu": "混合菜单",
       "iconCheck": "图标: check",
       "themeColor": "主题颜色",
-      "enableTags": "开启页签",
+      "enableTags": "开启标签页",
       "persistTags": "持久化标签页",
-      "showTagsIcon": "显示页签图标",
+      "showTagsIcon": "显示标签页图标",
       "tagsStyle": "标签页样式",
       "cardStyle": "卡片",
       "chromeStyle": "谷歌",
+      "componentSize": "组件尺寸",
       "fixedHeader": "固定 Header",
       "showLogo": "显示 Logo",
       "dynamicTitle": "动态标题",

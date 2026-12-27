@@ -116,6 +116,9 @@ export interface MenuNode {
 /** 菜单导航模式：side=左侧、mix=混合、top=顶部 */
 export type NavType = 'side' | 'mix' | 'top'
 
+/** 组件尺寸（Element Plus 组件全局尺寸）：large=较大、default=默认、small=稍小 */
+export type AppSize = 'large' | 'default' | 'small'
+
 // --------------------------------- 页面 UI 状态（列表页通用） ---------------------------------
 
 /**

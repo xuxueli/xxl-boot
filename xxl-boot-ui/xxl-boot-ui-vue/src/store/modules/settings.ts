@@ -8,7 +8,7 @@
 import { defineStore } from 'pinia'
 import { nextTick } from 'vue'
 import defaultSettings from '@/default-settings'
-import type { NavType } from '@/types'
+import type { AppSize, NavType } from '@/types'
 import { t, setLang, getLang } from '@/i18n'
 import { useDark, useToggle } from '@vueuse/core'
 import { handleThemeStyle } from '@/utils/theme'
@@ -38,14 +38,16 @@ interface SettingsState {
   sideTheme: string
   /** 主题颜色 */
   theme: string
-  /** 页签/tagsView：是否启用 */
+  /** 标签页/tagsView：是否启用 */
   tagsView: boolean
   /** 持久化标签页：启用开关 */
   tagsViewPersist: boolean
-  /** 页签图标 */
+  /** 标签页图标 */
   tagsIcon: boolean
   /** 标签页样式：card / chrome */
   tagsViewStyle: string
+  /** 组件尺寸：large / default / small */
+  size: AppSize
   /** 是否固定头部 */
   fixedHeader: boolean
   /** 是否显示logo */
@@ -72,6 +74,7 @@ const CONFIGURABLE_KEYS = [
   'tagsViewPersist',
   'tagsIcon',
   'tagsViewStyle',
+  'size',
   'fixedHeader',
   'sidebarLogo',
   'dynamicTitle',

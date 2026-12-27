@@ -2,7 +2,7 @@
  * @Description: 根组件
 -->
 <template>
-  <el-config-provider :locale="elLocale">
+  <el-config-provider :locale="elLocale" :size="settingsStore.size">
     <router-view />
   </el-config-provider>
 </template>

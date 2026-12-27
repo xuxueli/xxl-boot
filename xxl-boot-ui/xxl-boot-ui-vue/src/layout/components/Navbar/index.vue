@@ -1,7 +1,7 @@
 <!--
   组件：Navbar（顶部导航栏）
   功能：根据 navType 切换不同导航模式（side=面包屑 / mix=MixTopBar / top=TopBar），
-        右侧渲染搜索、全屏、主题切换、布局尺寸、通知、用户菜单等操作项
+        右侧渲染搜索、全屏、主题切换、通知、用户菜单等操作项
   @author xuxueli 2026-12-27
 -->
 <template>
@@ -48,10 +48,6 @@
             <SvgIcon v-if="settingsStore.isDark" icon-class="sunny" />
             <SvgIcon v-if="!settingsStore.isDark" icon-class="moon" />
           </div>
-        </el-tooltip>
-        <!-- 布局尺寸 -->
-        <el-tooltip :content="t('layout.nav.layoutSize')" effect="dark" placement="bottom">
-          <SizeSelect id="size-select" class="right-menu-item hover-effect" />
         </el-tooltip>
         <!-- 通知 -->
         <el-tooltip :content="t('layout.nav.message')" effect="dark" placement="bottom">
@@ -104,7 +100,6 @@ import TopBar from './TopBar.vue'
 import SidebarLogo from '../Sidebar/SidebarLogo.vue'
 import Hamburger from './Hamburger.vue'
 import Screenfull from './Screenfull.vue'
-import SizeSelect from './SizeSelect.vue'
 import HeaderSearch from './HeaderSearch.vue'
 import HeaderMessage from './HeaderMessage.vue'
 import { useAppStore, useUserStore, useSettingsStore } from '@/store'

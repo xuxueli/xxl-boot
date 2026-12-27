@@ -44,6 +44,7 @@ description: 在 XXL-Boot 前后端分离的 Vue3 模式（xxl-boot-ui-vue 端�
 | mix 菜单 | `MixTopBar` 只渲染一级菜单，选中写 `useMixMenuStore.activeTopPath`；`MixSidebar` 固定展示：一级菜单有可见子菜单展示下级，无子菜单（一级菜单/空目录）展示自身 |
 | mix 隔离与命名 | mix 派生只走 `utils/mixMenu.ts` + `store/modules/mixMenu.ts`；专属组件/模块用 `Mix` 前缀（`MixTopBar`、`MixSidebar`、`mixMenu`），不塞进通用 `Sidebar` / `utils/menu.ts`，不复用 side/top 菜单状态 |
 | 展示壳与空目录 | `SidebarShell` 仅接收 `menus / activeMenu / menuKey` 渲染展示；`SidebarItem` 递归渲染菜单树；目录是否空统一按「可见子菜单」（过滤 `hidden`）判断，空目录仅展示不可点击，Vue 与 React 一致 |
+| 组件尺寸 | 指 Element Plus 组件全局尺寸（`large / default / small`），非页面布局尺寸；`AppSize = 'large' \| 'default' \| 'small'` 定义在 `src/types/index.ts`，默认值在 `default-settings.ts` 的 `size`；状态收敛 `settingsStore.size` 并纳入 `CONFIGURABLE_KEYS`（随保存/重置持久化与还原）；仅 `Settings` 抽屉「系统布局配置」切换（标签页样式与固定 Header 之间单选组，i18n `layout.settings.componentSize`），由 `App.vue` 的 `el-config-provider :size` 响应式生效；不再单独持久化 localStorage、不刷新页面、顶栏不放入口 |
 
 ## 三、工程结构
 
@@ -823,6 +824,7 @@ cd xxl-boot-ui/xxl-boot-ui-vue && npm run type-check && npm run build
 - [ ] 目录为 `business/{module}/{business}`，接口路径、菜单 url、权限标识一致。
 - [ ] 标准模块只有 `types/api/pages` 三件套；详情/多页签才拆子页面。
 - [ ] 涉及布局/菜单导航时：使用 `NavType` 类型；mix 菜单数据走独立 `Mix*` / `mixMenu` 链路，未重新引入 `sidebar.hide` / `mixScope` 等命令式联动。
+- [ ] 涉及组件尺寸时：使用 `AppSize` 类型与 `settingsStore.size`，经 `el-config-provider :size` 响应式生效，纳入保存/重置，未在顶栏或独立 localStorage 重复维护。
 
 **前端**
 

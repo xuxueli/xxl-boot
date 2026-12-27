@@ -1,6 +1,6 @@
 <!--
   Profile（个人中心）
-  功能：展示个人信息，并提供基本资料/修改密码页签切换
+  功能：展示个人信息，并提供基本资料/修改密码标签页切换
   @author xuxueli 2026-11-22
 -->
 <template>
@@ -90,7 +90,7 @@ import { userApi } from '../../api'
 import type { User } from '../../types'
 
 const route = useRoute() /* 路由 */
-const selectedTab = ref('userinfo') /* 当前选中的页签 */
+const selectedTab = ref('userinfo') /* 当前选中的标签页 */
 const user = ref<User>({}) /* 当前登录用户信息 */
 const roleNames = ref('') /* 角色名称列表（逗号拼接） */
 
@@ -105,7 +105,7 @@ function getUser() {
     .catch(() => {})
 }
 
-// 页面初始化：按路由参数激活页签，并加载用户信息
+// 页面初始化：按路由参数激活标签页，并加载用户信息
 onMounted(() => {
   const activeTab = route.params.activeTab
   if (activeTab) {

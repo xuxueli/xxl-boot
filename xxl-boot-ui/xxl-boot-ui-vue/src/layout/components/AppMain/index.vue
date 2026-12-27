@@ -66,7 +66,7 @@ const tagsViewStore = useTagsViewStore()
   margin-top: 50px;
 }
 
-/* 开启页签时，减去 tagsView 高度 */
+/* 开启标签页时，减去 tagsView 高度 */
 .hasTagsView {
   .app-main {
     min-height: calc(100vh - 84px);

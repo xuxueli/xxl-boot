@@ -5,13 +5,13 @@
 -->
 <template>
   <div class="right-board">
-    <!-- 面板页签 -->
+    <!-- 面板标签页 -->
     <el-tabs v-model="panelState.currentTab" stretch class="center-tabs">
       <el-tab-pane :label="t('tool.pagegen.fieldProps')" name="field" />
       <el-tab-pane :label="t('tool.pagegen.formProps')" name="form" />
     </el-tabs>
 
-    <!-- 组件属性页签 -->
+    <!-- 组件属性标签页 -->
     <div class="field-box">
       <!-- 组件文档 -->
       <a class="document-link" target="_blank" :href="documentLink" :title="t('tool.pagegen.viewDocument')">
@@ -552,7 +552,7 @@ import { SvgIcon } from '@/components'
 
 /** 面板 UI 状态 */
 interface PanelState {
-  /** 当前页签：field 组件属性 / form 表单属性 */
+  /** 当前标签页：field 组件属性 / form 表单属性 */
   currentTab: string
   /** 当前待插入的树节点数组 */
   currentNode: FormItemConf[] | null

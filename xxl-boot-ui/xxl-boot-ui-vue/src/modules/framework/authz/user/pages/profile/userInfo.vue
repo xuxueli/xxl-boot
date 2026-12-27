@@ -63,7 +63,7 @@ function submit() {
   })
 }
 
-/** 关闭当前页签 */
+/** 关闭当前标签页 */
 function close() {
   tab.closePage()
 }

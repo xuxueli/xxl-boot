@@ -106,7 +106,6 @@
   "layout": {
     "nav": {
       "themeMode": "Theme Mode",
-      "layoutSize": "Layout Size",
       "message": "Messages",
       "profile": "Profile",
       "layoutSetting": "Layout Settings",
@@ -134,11 +133,10 @@
     "size": {
       "large": "Large",
       "default": "Default",
-      "small": "Small",
-      "setting": "Setting layout size, please wait..."
+      "small": "Small"
     },
     "settings": {
-      "navTitle": "Menu Navigation",
+      "navTitle": "Navigation Mode",
       "themeTitle": "Theme Style",
       "layoutTitle": "Layout Configuration",
       "sideMenu": "Side Menu",
@@ -152,6 +150,7 @@
       "tagsStyle": "Tab Style",
       "cardStyle": "Card",
       "chromeStyle": "Chrome",
+      "componentSize": "Component Size",
       "fixedHeader": "Fixed Header",
       "showLogo": "Show Logo",
       "dynamicTitle": "Dynamic Title",

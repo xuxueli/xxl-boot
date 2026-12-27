@@ -18,22 +18,13 @@ import directive from '@/directive'
 import '@/assets/styles/index.scss'
 import 'virtual:svg-icons-register'
 
-// 持久化存储Key：localStorage key constant（字体大小）
-const FONTSIZE_KEY = 'boot-fontsize'
-
-// Element Plus 全局尺寸：'default' | 'small' | 'large'
-type AppSize = 'default' | 'small' | 'large'
-
 // ==================== 创建 Vue 应用 ====================
 const app = createApp(App)
 
 // 安装核心插件
 app.use(router)
 app.use(store)
-app.use(ElementPlus, {
-  // 语言包由 App.vue 的 el-config-provider 响应式提供（以后端配置为准）
-  size: (localStorage.getItem(FONTSIZE_KEY) || 'default') as AppSize
-})
+app.use(ElementPlus)
 
 // 全局注册：自定义指令
 directive(app)

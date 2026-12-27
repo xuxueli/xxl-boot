@@ -1,6 +1,6 @@
 /**
  * 名称：应用状态Store
- * 描述：用于管理全局状态，包括 侧边栏状态、字体大小 ... 等。
+ * 描述：用于管理全局状态，包括 侧边栏状态、设备状态 ... 等。
  *      - 侧边栏：opened（展开/折叠）、withoutAnimation（无动画）；
  *      - 侧边栏显隐由导航模式（navType）派生，不在此处维护隐藏状态。
  */
@@ -8,7 +8,6 @@ import { defineStore } from 'pinia'
 
 // 持久化存储Key：localStorage key constant
 const SIDEBAR_STATUS_KEY = 'boot-layout-sidebar'
-const FONTSIZE_KEY = 'boot-fontsize'
 
 /** 侧边栏状态 */
 interface SidebarState {
@@ -24,8 +23,6 @@ interface AppState {
   sidebar: SidebarState
   /** 设备状态（desktop/mobile） */
   device: string
-  /** 字体大小 */
-  size: string
 }
 
 const useAppStore = defineStore('app', {
@@ -38,9 +35,7 @@ const useAppStore = defineStore('app', {
       withoutAnimation: false
     },
     // 设备状态
-    device: 'desktop',
-    // 字体大小
-    size: localStorage.getItem(FONTSIZE_KEY) || 'default'
+    device: 'desktop'
   }),
   actions: {
     /**
@@ -88,15 +83,6 @@ const useAppStore = defineStore('app', {
      */
     toggleDevice(device: string) {
       this.device = device
-    },
-    /**
-     * 设置字体大小
-     *
-     * @param size  字体大小
-     */
-    setSize(size: string) {
-      this.size = size
-      localStorage.setItem(FONTSIZE_KEY, size)
     }
   }
 })

@@ -83,7 +83,7 @@ html.dark {
   --tags-item-text: #d0d0d0;
   --tags-item-hover: #2d2d2d;
   --tags-close-hover: #64666a;
-  /* 卡片模式激活页签 */
+  /* 卡片模式激活标签页 */
   --tags-card-active-bg: var(--el-bg-color-overlay);
   --tags-card-active-bg: color-mix(in srgb, var(--el-color-primary) 22%, var(--el-bg-color-overlay) 78%);
   --tags-card-active-border: var(--tags-card-active-bg);
@@ -171,7 +171,7 @@ html.dark {
     }
   }
 
-  /* 页签样式覆盖 */
+  /* 标签页样式覆盖 */
   .navbar {
     box-shadow: 0 1px 4px rgba(255, 255, 255, 0.08);
   }

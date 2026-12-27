@@ -1,11 +1,11 @@
 <!--
   组件：Settings（布局设置抽屉）
-  功能：菜单导航模式、主题风格、页签配置、固定 Header、Logo 显隐、动态标题、底部版权等布局偏好设置
+  功能：菜单导航模式、主题风格、标签页配置、组件尺寸、固定 Header、Logo 显隐、动态标题、底部版权等布局偏好设置
   @author xuxueli 2026-12-27
 -->
 <template>
   <el-drawer v-model="showSettingsRef" :withHeader="false" :lock-scroll="false" direction="rtl" size="300px">
-    <!-- 菜单导航设置 -->
+    <!-- 导航模式 -->
     <div class="setting-drawer-title">
       <h3 class="drawer-title">{{ t('layout.settings.navTitle') }}</h3>
     </div>
@@ -69,13 +69,11 @@
         </div>
       </div>
     </div>
-    <div class="drawer-item">
-      <span>{{ t('layout.settings.themeColor') }}</span>
-      <span class="comp-style">
-        <el-color-picker v-model="theme" :predefine="PREDEFINE_COLORS" />
-      </span>
+    <div class="setting-drawer-title theme-color-item">
+      <h3 class="drawer-title">{{ t('layout.settings.themeColor') }}</h3>
+      <el-color-picker v-model="theme" :predefine="PREDEFINE_COLORS" />
     </div>
-    <el-divider />
+    <el-divider class="setting-divider" />
 
     <!-- 系统布局配置 -->
     <h3 class="drawer-title">{{ t('layout.settings.layoutTitle') }}</h3>
@@ -107,6 +105,17 @@
         <el-radio-group v-model="settingsStore.tagsViewStyle" :disabled="!settingsStore.tagsView" size="small">
           <el-radio-button label="card">{{ t('layout.settings.cardStyle') }}</el-radio-button>
           <el-radio-button label="chrome">{{ t('layout.settings.chromeStyle') }}</el-radio-button>
+        </el-radio-group>
+      </span>
+    </div>
+
+    <div class="drawer-item">
+      <span>{{ t('layout.settings.componentSize') }}</span>
+      <span class="comp-style">
+        <el-radio-group v-model="settingsStore.size" size="small">
+          <el-radio-button label="large">{{ t('layout.size.large') }}</el-radio-button>
+          <el-radio-button label="default">{{ t('layout.size.default') }}</el-radio-button>
+          <el-radio-button label="small">{{ t('layout.size.small') }}</el-radio-button>
         </el-radio-group>
       </span>
     </div>
@@ -293,13 +302,31 @@ defineExpose({
 <style lang="scss" scoped>
 .setting-drawer-title {
   margin-bottom: 12px;
+}
+
+.drawer-title {
+  margin: 0;
   color: var(--el-text-color-primary, rgba(0, 0, 0, 0.85));
-  line-height: 22px;
+  font-size: 14px;
   font-weight: bold;
+  line-height: 22px;
+}
+
+// 主题颜色：标题与颜色选择器顶部对齐，避免文字在 32px 控件内垂直居中后视觉位置偏低
+.theme-color-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 10px;
 
   .drawer-title {
-    font-size: 14px;
+    line-height: 16px;
   }
+}
+
+// 分隔线：与上方内容间隔 10px，与下方标题间隔 20px
+.setting-divider {
+  margin: 0 0 20px;
 }
 
 .setting-drawer-block-checbox {
@@ -307,7 +334,8 @@ defineExpose({
   justify-content: flex-start;
   align-items: center;
   margin-top: 10px;
-  margin-bottom: 20px;
+  // 补偿 SVG 底部透明留白，使图标可见底边到下一分组的视觉间距与上方一致
+  margin-bottom: 12px;
 
   .setting-drawer-block-checbox-item {
     position: relative;
@@ -316,6 +344,7 @@ defineExpose({
     cursor: pointer;
 
     img {
+      display: block;
       width: 48px;
       height: 48px;
     }

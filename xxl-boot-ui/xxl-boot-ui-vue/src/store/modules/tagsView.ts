@@ -1,6 +1,6 @@
 /**
  * 名称：标签页视图 Store
- * 描述：负责管理多页签导航所需的访问标签和缓存页面数据，并按设置决定是否持久化访问记录。
+ * 描述：负责管理多标签页导航所需的访问标签和缓存页面数据，并按设置决定是否持久化访问记录。
  *
  * 职责划分：
  * 1. state：维护 visitedViews、cachedViews 两类标签数据；
@@ -92,7 +92,7 @@ const useTagsViewStore = defineStore('tags-view', {
    * 1. visitedViews：
    *    - 供 `layout/components/TagsView/index.vue` 和 `ScrollPane.vue` 渲染顶部标签、滚动定位、右键菜单和关闭逻辑；
    *    - 保存的是"可导航标签对象"，需要保留 path、fullPath、title、query、meta 等信息，才能正确展示标题、恢复路由和做持久化；
-   *    - 它是标签体系的主数据源，普通页签与 affix 固定页签都会进入这里。
+   *    - 它是标签体系的主数据源，普通标签页与 affix 固定标签页都会进入这里。
    *
    * 2. cachedViews：
    *    - 供 `layout/components/AppMain.vue` 的 `<keep-alive :include="...">` 直接消费；

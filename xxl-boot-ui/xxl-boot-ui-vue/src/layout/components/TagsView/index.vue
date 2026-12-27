@@ -812,7 +812,7 @@ $tags-bar-height: 34px;
   }
 }
 
-/* 页签全屏模式样式 */
+/* 标签页全屏模式样式 */
 .main-container.fullscreen-mode {
   position: fixed;
   top: 0;

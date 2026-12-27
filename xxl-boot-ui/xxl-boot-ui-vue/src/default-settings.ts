@@ -57,7 +57,7 @@ export default {
   theme: '#3c8dbc',
 
   /**
-   * 页签/tagsView：是否启用
+   * 标签页/tagsView：是否启用
    */
   tagsView: true,
 
@@ -67,7 +67,7 @@ export default {
   tagsViewPersist: false,
 
   /**
-   * 页签图标
+   * 标签页图标
    */
   tagsIcon: false,
 
@@ -78,6 +78,11 @@ export default {
    * 2、谷歌浏览器风格：chrome
    */
   tagsViewStyle: 'chrome',
+
+  /**
+   * 组件尺寸（Element Plus 全局尺寸）：large / default / small
+   */
+  size: 'default',
 
   /**
    * 是否固定头部
