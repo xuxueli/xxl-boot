@@ -5,7 +5,7 @@
  */
 import { create } from 'zustand';
 import { authApi } from '@/modules/framework/auth/api';
-import { removeToken, setTokenWithAge } from '@/utils/auth';
+import { removeToken, setToken, setTokenWithAge } from '@/utils/auth';
 
 /**
  * 用户会话状态
@@ -15,7 +15,7 @@ interface UserState {
   currentUser?: API.LoginInfo;
   /** 当前用户菜单（后端 /getMenus 返回的菜单树） */
   menuData: API.MenuNode[];
-  /** 登录：提交账号密码与验证码，成功后保存 token（记住密码 365 天，否则 2 小时） */
+  /** 登录：提交账号密码与验证码，成功后保存 token（记住密码 365 天，否则会话 Cookie） */
   login: (params: API.LoginParams) => Promise<void>;
   /** 获取当前登录用户信息并写入状态，失败时抛出异常 */
   fetchUserInfo: () => Promise<API.LoginInfo | undefined>;
@@ -43,7 +43,7 @@ export const useUserStore = create<UserState>()((set, get) => ({
   currentUser: undefined,
   menuData: [],
 
-  /** 登录：提交凭证，保存 token（记住密码 365 天，否则 2 小时） */
+  /** 登录：提交凭证，保存 token（记住密码 365 天，否则会话 Cookie） */
   login: async (params) => {
     const res = await authApi.login(params);
     const token = res.data;
@@ -51,9 +51,12 @@ export const useUserStore = create<UserState>()((set, get) => ({
     if (!token) {
       throw new Error('登录失败，未获取到登录凭证');
     }
-    // 记住密码时 token 有效期 365 天，否则 2 小时（2/24 天）
-    const age = params.rememberMe ? 365 : 2 / 24;
-    setTokenWithAge(token, age);
+    // 记住密码 = 持久 Cookie（365天），否则 = 会话 Cookie
+    if (params.rememberMe) {
+      setTokenWithAge(token, 365);
+    } else {
+      setToken(token);
+    }
   },
 
   /** 获取当前登录用户信息，失败时抛出异常（由 RequireAuth 统一处理） */

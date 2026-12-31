@@ -1,6 +1,6 @@
 /**
  * @fileoverview Login（登录）
- * @description 账号密码登录（支持记住密码、验证码），登录成功后拉取用户信息与菜单并跳转目标页
+ * @description 账号密码登录（支持记住密码与验证码），登录成功后拉取用户信息与菜单并跳转目标页
  * @author xuxueli 2026-11-21
  */
 import { LockOutlined, SafetyOutlined, UserOutlined } from '@ant-design/icons';

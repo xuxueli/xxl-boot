@@ -8,7 +8,7 @@
  */
 import { defineStore } from 'pinia'
 import { authApi } from '@/modules/framework/auth/api'
-import { getToken, removeToken, setTokenWithAge } from '@/utils/auth'
+import { getToken, removeToken, setToken, setTokenWithAge } from '@/utils/auth'
 import type { LoginInfo, Response } from '@/types'
 import type { LoginParams } from '@/modules/framework/auth/types'
 
@@ -63,10 +63,13 @@ const useUserStore = defineStore('user', {
         authApi.login(username, password, captchaUuid, captchaResult)
           .then((res) => {
             this.token = res.data
-            const age = rememberMe ? 365 : 2 / 24 // 记住我：365天；默认，2H过期；
 
-            // 记住我：365天有效期，否则 session 过期
-            setTokenWithAge(this.token, age)
+            // 记住密码 = 持久 Cookie（365天），否则 = 会话 Cookie
+            if (rememberMe) {
+              setTokenWithAge(this.token, 365)
+            } else {
+              setToken(this.token)
+            }
 
             // 操作成功：
             resolve()
