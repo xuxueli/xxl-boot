@@ -5,27 +5,42 @@ description: 在 XXL-Boot 前后端分离的 React 模式（xxl-boot-ui-react �
 
 # XXL-Boot · React 分离模式开发 SKILL
 
-> 适用范围：`xxl-boot-api` + `xxl-boot-ui/xxl-boot-ui-react` 的前后端分离业务开发。
->
-> 公共契约（设计原则、通用约定、需求落盘、接口通道、数据库/菜单模型、验收）见仓库根 `AGENTS.md`；本文件只维护 React 模式差异与业务模块落地模板。
->
-> **标准范本**：平台内置 `system/config` 是当前 React 侧最新、最完整的标准 CRUD 实现。新增业务模块时，前端以
-> `xxl-boot-ui-react/src/modules/framework/system/config/{types,api,pages}` 为基线，后端与 Vue 模式共用同一套
-> `xxl-boot-api` 规范，参考 `framework/.../system/Config*`；详情抽屉、关联列表等进阶形态参考 `system/message`。
+把 `xxl-boot-api` + `xxl-boot-ui/xxl-boot-ui-react` 当作脚手架，规范、快速地新增或改造业务模块。本 Skill 是 `AGENTS.md` 的落地手册：`AGENTS.md` 负责跨模式通用原则，本文件只补充 React 模式的流程、结构、落位与校验；两者冲突时以 `AGENTS.md` 为准。
 
-## 一、何时使用
+适用：前端 React（Ant Design ProTable + TS）；标准范本为前端 `xxl-boot-ui-react/src/modules/framework/system/config/{types,api,pages}`（含 `pages/FormModal.tsx`）、后端 `xxl-boot-api/.../framework/{controller,service,mapper,model}` 下的 `Config*`；详情/关联列表参考 `system/message`。
+
+阅读顺序：规范基石（§1）→ 概览与命令（§2）→ 流程（§3）→ 数据与后端（§4-§5）→ 前端与 i18n（§6）→ 生成器、校验与参考（§7-§9）。
+
+| 我要做 | 入口 |
+|---|---|
+| 判断是否适用 / 看模式与端口 | §2.1 / §2.2 |
+| 环境启动与构建 | §2.4 |
+| 壳层与主题约定 | §2.5 |
+| 建表、菜单按钮、权限、枚举字典 | §4 |
+| 后端接口与骨架 | §5 |
+| 前端 types / api / ProTable / 弹窗 / i18n | §6 |
+| 用代码生成器出基线 | §7 |
+| 交付前自查 | §8 |
+
+## 1. 规范基石（遵循 AGENTS.md）
+
+通用底线（沟通与注释、设计原则、变更边界、依赖版本、国际化、验收与提交）直接遵循 `AGENTS.md`（§三、§四、§十、§十一），本文件不重复；两者冲突时以 `AGENTS.md` 为准。验收以 §8「校验清单」为准，设计原则不过则其余项视为未通过。
+
+## 2. 模式概览与快速开始
+
+### 2.1 何时使用
 
 | 场景 | 动作 |
 |---|---|
-| 前端为 React（Ant Design ProTable + TS），新增带列表页的标准 CRUD 模块 | 按本文件第四、五节完整落地 |
-| 改造现有 `xxl-boot-ui-react/src/modules/**` 页面 | 按第四节的 ProTable/弹窗约定对齐，不做无关重构 |
-| 只新增/修改 `xxl-boot-api` 接口，不涉及前端 | 取第五节；仍需确认前端形态后再加载对应模式 |
+| 前端为 React（Ant Design ProTable + TS），新增带列表页的标准 CRUD 模块 | 按 §5、§6 完整落地 |
+| 改造现有 `xxl-boot-ui-react/src/modules/**` 页面 | 按 §6 的 ProTable/弹窗约定对齐，不做无关重构 |
+| 只新增/修改 `xxl-boot-api` 接口，不涉及前端 | 取 §5；仍需确认前端形态后再加载对应模式 |
 | 前端为 Vue | 改用 `xxl-boot-vue` |
 | 改动 `xxl-boot-admin`（FreeMarker） | 改用 `xxl-boot-monolith` |
 
 React 与 Vue **共用同一个后端 `xxl-boot-api`**，接口契约与后端落位一致。
 
-## 二、模式概览
+### 2.2 模式速览
 
 | 项 | 内容 |
 |---|---|
@@ -41,7 +56,7 @@ React 与 Vue **共用同一个后端 `xxl-boot-api`**，接口契约与后端�
 | 数据请求 | `@/utils/request` + TanStack Query（仅枚举等缓存场景） |
 | 数据库脚本 | `doc/db/tables_xxl_boot.sql` + `doc/db/tables_xxl_boot_modular_react.sql` |
 
-## 三、工程结构
+### 2.3 工程结构
 
 ```text
 xxl-boot-api/src/main
@@ -68,14 +83,165 @@ xxl-boot-ui/xxl-boot-ui-react/src
 - 后端包路径、Mapper XML 路径、前端模块目录三者保持 `{module}/{business}` 镜像。
 - 业务代码只落 `business`，不落 `framework`。
 
-## 四、标准业务模块规范（React，核心）
+### 2.4 环境与命令
+
+- 初始化数据库：见 §4.1。
+- 环境：Node 20+、JDK 17+、Maven 3.6+、Redis。
+- 数据源：`xxl-boot-api/src/main/resources/application.properties`（默认 `127.0.0.1:3306/xxl_boot`，`root/root_pwd`）；默认账号 `admin`。
+- 后端：`cd xxl-boot-api && mvn spring-boot:run`（8090）。
+- 前端：`cd xxl-boot-ui/xxl-boot-ui-react && npm i && npm run dev`（4000）。
+- 校验命令：
+
+```bash
+cd xxl-boot-api && mvn -q compile
+cd xxl-boot-ui/xxl-boot-ui-react && npm run type-check && npm run build
+```
+
+### 2.5 模式专属约定
+
+- 壳层与主题：布局在 `src/layouts`，主题设置面板 `layouts/components/LayoutSettingDrawer/index.tsx`、主题色选择器 `layouts/components/ThemeColorPicker/index.tsx`，全局样式（含 ProTable 工具栏）集中在 `assets/styles/global.css`。
+- 数据请求与权限：统一走 `@/utils/request`（TanStack Query 仅用于枚举等缓存场景）；权限统一 `hasPermi` / `hasRole`（`hooks/usePermission.ts`）。
+
+## 3. 标准落地流程
+
+### 3.1 文件落地顺序
+
+1. 建 `xxl-boot-spec/{yyyyMMdd}-{business}/plan.md`，确认字段、枚举、权限、页面形态。
+2. 建表并落盘 SQL；后端按 §5 生成 Entity/Mapper/Service/Controller。
+3. 前端复制 `system/config` 的 `types/api/pages` + `FormModal`，替换命名、路径、字段；分页参数在 API 内转换，不再新增页面级工具栏样式（§6）。
+4. 补 i18n `business.{module}.{business}` 节点（zh/en 成对，§6.12）。
+5. 插菜单/按钮并授权，打开页面联调（§4.2、§2.4）。
+6. 按 §8 清单逐项复核。
+
+### 3.2 与 AGENTS.md §8.2 的衔接
+
+需求落盘目录、`plan.md` 六大块模板、SQL 执行规范（`SET NAMES utf8mb4;` 与 utf8mb4 连接）以 `AGENTS.md` §8 为准；本节只给本模式的落地顺序与章节指向。
+
+## 4. 数据与资源注册
+
+### 4.1 数据库表与脚本
+
+- 表名/字段/公共字段/索引约定见 `AGENTS.md` §5.1；建表与初始化 SQL 落盘到 `xxl-boot-spec/{yyyyMMdd}-{business}/`。
+- 本模式初始化脚本：`doc/db/tables_xxl_boot.sql` + `doc/db/tables_xxl_boot_modular_react.sql`；执行规范见 `AGENTS.md` §8.3。
+
+### 4.2 菜单、权限与页面定位
+
+#### 4.2.1 菜单 / 按钮 SQL
+
+```sql
+SET NAMES utf8mb4;
+
+-- 菜单（type=1；url 同时充当路由 path 与页面定位 key）
+INSERT INTO `xxl_boot_resource` (`parent_id`,`name`,`type`,`permission`,`url`,`icon`,`order`,`status`,`visible`,`add_time`,`update_time`)
+VALUES (0, '{businessName}管理', 1, '{module}:{business}', '/{module}/{business}', '', 999, 0, 0, now(), now());
+SELECT @parentId := LAST_INSERT_ID();
+
+-- 按钮（type=2）
+INSERT INTO `xxl_boot_resource` (`parent_id`,`name`,`type`,`permission`,`url`,`icon`,`order`,`status`,`visible`,`add_time`,`update_time`)
+VALUES (@parentId, '{businessName}新增', 2, '{module}:{business}:add', '', '', 1, 0, 0, now(), now()),
+       (@parentId, '{businessName}修改', 2, '{module}:{business}:edit', '', '', 2, 0, 0, now(), now()),
+       (@parentId, '{businessName}删除', 2, '{module}:{business}:remove', '', '', 3, 0, 0, now(), now());
+
+-- 按钮 ID（多值插入 LAST_INSERT_ID 返回首行，自增连续）
+SELECT @btnAddId := LAST_INSERT_ID();
+SET @btnEditId = @btnAddId + 1, @btnDelId = @btnAddId + 2;
+
+-- 授权（默认管理员 role_id=1）
+INSERT INTO `xxl_boot_role_res` (`role_id`,`res_id`,`add_time`,`update_time`)
+VALUES (1, @parentId, now(), now()),
+       (1, @btnAddId, now(), now()),
+       (1, @btnEditId, now(), now()),
+       (1, @btnDelId, now(), now());
+```
+
+#### 4.2.2 页面定位
+
+- `loadView` 的模块 glob 为 `@/modules/**/index.tsx`，且只匹配 `{url}/index`：
+  - 菜单 `url='/{module}/{business}'` → `pages/index.tsx`；
+  - 子菜单 `url='/{module}/{business}/{sub}'` → `pages/{sub}/index.tsx`。
+- 局部组件（如 `pages/FormModal.tsx`）不会注册为路由，只能被页面 import；按 `pages/{Sub}/index.tsx` 分组的局部组件同样不会自动成为路由。
+- 页面定位只认 `modules/framework|business/**`，**无需改前端路由代码**。
+
+原则：权限校验优先走 `hasPermi`，与资源表 `permission` 一致：
+平台页用菜单级权限（`system:config`、`authz:user`、`tool:codegen`），业务页用 `{module}:{business}:add|edit|remove`；
+`hasRole('admin')` 仅用于超管专属入口。新菜单必须在 `xxl_boot_role_res` 授权，否则自定义角色即使有菜单也看不到操作按钮。
+
+### 4.3 枚举与字典
+
+| 能力 | 用法 | 说明 |
+|---|---|---|
+| 枚举选项 | `const statusOptions = useEnumOption('XxxStatusEnum')` | 每次加载一个枚举，TanStack Query 永久缓存 |
+| 表格筛选/展示 | `toValueEnum(statusOptions)` | 供 `ProColumns.valueEnum` |
+| 下拉选项 | `toSelectOptions(statusOptions)` | 供 `Select` / `ProFormSelect.options` |
+| 数据字典 | `dictApi.loadDictItem(type)` + `useEffect/useState` | 平台无 React 版 `useDict` |
+
+- 后端业务枚举放 `business/{module}/{business}/enums`，实现 `EnumTool.IEnum`；`framework/constant/enums` 只放平台内置枚举。
+- 新枚举统一命名为 `XxxStatusEnum`；平台存量 `OrgStatuEnum`、`UserStatuEnum`、`ResourceStatuEnum` 属于历史拼写，按实际类名使用。
+- 状态筛选需要“全部”时，由 ProTable 的空值语义处理，不要额外造 `-1` 选项；后端用默认值 `-1` 兜底。
+- 业务字段能落枚举/字典就不要硬编码数字与文案。
+
+## 5. 后端落位
+
+> 公共接口契约以 `AGENTS.md`「后端通用规范」为准；React 与 Vue 共用同一个后端 `xxl-boot-api`，本节与 Vue 模式的后端规则保持一致，完整实现对照 `framework/.../system/Config*`。
+
+### 5.1 文件清单
+
+| 文件 | 位置 | 说明 |
+|---|---|---|
+| `Xxx.java` | `business/{module}/{business}/model/` | 实体，字段驼峰 |
+| `XxxDTO.java` / `XxxAdaptor.java` | 同目录 `model/dto/`、`model/adaptor/` | 可选；列表需格式化时间/裁剪字段时使用 |
+| `XxxMapper.java` | 同目录 `mapper/` | `insert/delete/update/load/pageList/pageListCount` |
+| `XxxMapper.xml` | `resources/mapper/business/{module}/{business}/` | `resultMap` + 动态条件 |
+| `XxxService.java` / `XxxServiceImpl.java` | 同目录 `service/`、`service/impl/` | 业务校验与编排 |
+| `XxxController.java` | 同目录 `controller/` | `@RestController @RequestMapping("/{module}/{business}")` |
+
+### 5.2 接口契约
+
+| 方法 | 通道 | 入参 | 返回 |
+|---|---|---|---|
+| `pageList` | GET/POST | `offset`（默认 0）、`pagesize`（默认 10）、筛选项（状态默认 `-1`） | `Response<PageModel<XxxDTO>>` |
+| `load` | GET | `id` | `Response<Xxx>` |
+| `insert` | JSON Body | `Xxx` | `Response<String>` |
+| `delete` | JSON 裸数组 | `List<Integer> ids` | `Response<String>` |
+| `update` | JSON Body | `Xxx`（含 id） | `Response<String>` |
+
+- 全部方法加 `@XxlSso`；方法顺序固定 `pageList / load / insert / delete / update`。
+- 用户可见错误文案走 `I18nUtil.getString("key")`，键维护在 `xxl-boot-api/src/main/resources/i18n/message_zh.properties` / `message_en.properties`。
+
+### 5.3 Entity / DTO / Adaptor
+
+- Entity 字段与表字段一一对应，驼峰命名；`Date` 字段按代码生成器默认加 `@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")`。
+- 列表需统一格式化时间或隐藏敏感字段时，新增 DTO + Adaptor（参考 `ConfigDTO` / `ConfigAdaptor`）。
+- `serialVersionUID` 可省略；set/get 用正常方法体，不折叠。
+
+### 5.4 Service 校验
+
+- 空值/必填：`StringTool.isBlank`；集合：`CollectionTool.isEmpty`；格式：`RegexTool.matches`。
+- 唯一性字段先查再插/改，返回 `Response.ofFail(I18nUtil.getString("..."))`。
+- 更新时先按主键回查：记录不存在、必填缺失、不可变字段（如配置 Key）被修改都要拒绝。
+- `pageList` 在 Service 内完成 Entity → DTO；Controller 不写业务规则。
+- `insert/update/delete` 按影响行数返回 `Response.ofSuccess()` / `Response.ofFail()`。
+
+### 5.5 Mapper / XML
+
+- Mapper 参数用 `@Param` 显式命名；XML 显式 `resultMap`，抽 `Base_Column_List`。
+- `insert/update` 的 `add_time`、`update_time` 用 `NOW()`；`delete` 用 `<foreach>`。
+- `pageList` / `pageListCount` 复用同一组 `<if>` 条件，`trim` 处理 `WHERE`，`LIMIT #{offset}, #{pagesize}`。
+- 模糊查询 `LIKE CONCAT(CONCAT('%', #{name}), '%')`；状态 `-1` 不过滤。
+
+### 5.6 Controller 骨架
+
+- 类注解 `@RestController @RequestMapping("/{module}/{business}")`；全部方法 `@XxlSso`；方法顺序 `pageList / load / insert / delete / update`。
+- 参数通道与返回结构遵循 `AGENTS.md` §6.2；完整骨架对照 `xxl-boot-api/src/main/java/com/xxl/boot/api/framework/controller/system/ConfigController.java`。
+
+## 6. 前端与页面落位
 
 > **唯一范本**：`xxl-boot-ui-react/src/modules/framework/system/config`（`types` / `api` / `pages/index.tsx` /
 > `pages/FormModal.tsx`）。范本与本节冲突时，先以实际代码为准修正本节；新增规范先改范本，再回写本节。
 >
 > 新模块把 `Config` 替换为 `Xxx`、`system/config` 替换为 `{module}/{business}`，并按业务增删字段。
 
-### 4.0 提炼基线（范本映射）
+### 6.1 提炼基线（范本映射）
 
 | 范本 | 提炼出的规范 | 对应章节 |
 |---|---|---|
@@ -98,7 +264,7 @@ xxl-boot-ui/xxl-boot-ui-react/src
 | `system.config.*` | `business.{module}.{business}.*` |
 | `hasPermi('system:config')`（平台页） | `hasPermi('{module}:{business}:add\|edit\|remove')`（业务页） |
 
-### 4.1 文件清单与职责
+### 6.2 文件清单与职责
 
 | 文件 | 路径 | 职责 | 范本 |
 |---|---|---|---|
@@ -113,7 +279,7 @@ xxl-boot-ui/xxl-boot-ui-react/src
   `pages/{Sub}/index.tsx`**。
 - 页面、接口、类型同模块聚合；全局基础类型从 `API` 命名空间直接使用，无需 import。
 
-### 4.2 命名与路由
+### 6.3 命名与路由
 
 | 项 | 规则 | 示例 |
 |---|---|---|
@@ -126,7 +292,7 @@ xxl-boot-ui/xxl-boot-ui-react/src
 | 权限标识 | `{module}:{business}:add\|edit\|remove` | `demo:customer:add` |
 | i18n 节点 | `business.{module}.{business}` | `business.demo.customer` |
 
-### 4.3 types：`types/index.d.ts`
+### 6.4 types：`types/index.d.ts`
 
 | 规则 | 说明 |
 |---|---|
@@ -183,7 +349,7 @@ declare namespace API {
 - 筛选项在页面有默认值时可声明为可选，默认值只放页面/ProTable；不要为对称给只读模块补 Form。
 - 新增关联类型时保持同一文件聚合，避免跨模块引用类型文件。
 
-### 4.4 api：`api/index.ts`
+### 6.5 api：`api/index.ts`
 
 | 规则 | 说明 |
 |---|---|
@@ -296,7 +462,7 @@ export const xxxApi = {
 业务方法（如 `loadByKey`、`markRead`、`getReadUsers`）插在 `load` 之后、`insert` 之前，命名与后端一致；
 页面引入多个模块 API 时用命名空间区分，禁止 `import as` 改名。
 
-### 4.5 页面：`pages/index.tsx`
+### 6.6 页面：`pages/index.tsx`
 
 `PageContainer + ProTable` 是唯一列表方案；不引入 `ahooks/useRequest`，也不另写表格封装。
 
@@ -510,7 +676,7 @@ export default XxxList;
 平台内置页（`modules/framework/**`）用菜单级权限，如 `hasPermi('system:config')`；业务页把工具栏、操作列的条件替换为
 `hasPermi('{module}:{business}:add|edit|remove')`。`hasRole('admin')` 只用于超管专属入口，不要作为平台页默认写法。
 
-### 4.6 表单弹窗：`pages/FormModal.tsx`
+### 6.7 表单弹窗：`pages/FormModal.tsx`
 
 新增/修改统一用受控 `ModalForm`，通过 props 传入当前行与成功回调，不在父页面用 ref 暴露 `open()`：
 
@@ -635,7 +801,7 @@ export default FormModal;
 - 无权限的提交按钮由父页面控制入口；弹窗本身不重复做权限判断。
 - 字段多、需要分组时用 `ProForm.Group` / `Row + Col`；富文本用 `@/components` 的 `Editor`。
 
-### 4.7 子页面：详情 / 关联列表
+### 6.8 子页面：详情 / 关联列表
 
 - 详情优先用 `Drawer`，关联列表用 `Modal + Table`，均为受控 `open` + `onClose`。
 - 打开时按 `open`/`payload` 触发 `useEffect` 加载；关闭时清空本地数据。
@@ -644,7 +810,7 @@ export default FormModal;
 - 需要菜单直达的子页必须是 `pages/{Sub}/index.tsx`（`loadView` 只识别 `index.tsx`）。
 - 仅局部复用的弹窗/抽屉推荐平铺为 `pages/{Sub}.tsx`，也允许按 `pages/{Sub}/index.tsx` 分组；两者都不会自动成为路由，除非菜单 `url` 指向它。
 
-### 4.8 组件与 Hooks 约定
+### 6.9 组件与 Hooks 约定
 
 | 主题 | 约定 |
 |---|---|
@@ -669,7 +835,7 @@ export default FormModal;
 - `createGlobalStyle` 中的动态文案（如 `::before content`）不得在模块顶层调用 `t()`；通过组件 props 在渲染期传入，
   保证根组件 `key={language}` 重挂载后文案同步更新。
 
-### 4.9 注释与结构
+### 6.10 注释与结构
 
 - 文件头用 JSDoc：`@fileoverview` + 功能 + `@description`（可选）+ `@author 作者 yyyy-MM-dd`。
 - 组件、API 函数、Hook 用 JSDoc；props 字段用行内 `/** ... */` 注释。
@@ -681,7 +847,7 @@ export default FormModal;
   - JSX 内用 `{/* ... */}` 给字段/区域分组。
 - 保留 `PageContainer`、`ProTable`、弹窗等关键逻辑的区块注释；禁止无意义注释与注释掉的死代码。
 
-### 4.10 禁止项
+### 6.11 禁止项
 
 - 禁止使用项目未安装的依赖（如 `ahooks`）。
 - 禁止另写 `fetch/axios` 封装或第二套表格组件。
@@ -690,115 +856,7 @@ export default FormModal;
 - 禁止用 ref 暴露 `open()` 等命令式弹窗方法；一律受控 `open`。
 - 禁止硬编码中文文案；统一 `t()`。
 
-### 4.11 新模块落地顺序
-
-1. 建 `xxl-boot-spec/{yyyyMMdd}-{business}/plan.md`，确认字段、枚举、权限、页面形态。
-2. 建表并落盘 SQL；后端按第五节生成 Entity/Mapper/Service/Controller。
-3. 前端复制 `system/config` 的 `types/api/pages` + `FormModal`，替换命名、路径、字段；分页参数在 API 内转换，不再新增页面级工具栏样式。
-4. 补 i18n `business.{module}.{business}` 节点（zh/en 成对）。
-5. 插菜单/按钮并授权，打开页面联调。
-6. 按第十一节清单逐项复核。
-
-## 五、后端落位（React / Vue 共用）
-
-> 后端与 Vue 模式完全一致（前端形态不影响后端契约），权威契约见 `AGENTS.md`「后端通用规范」；
-> 完整骨架直接对照 `framework/.../system/Config*` 实现。本节只列 React 任务必须核对的要点。
-
-### 5.1 文件清单
-
-| 文件 | 位置 |
-|---|---|
-| `Xxx.java` | `java/.../business/{module}/{business}/model/Xxx.java` |
-| `XxxDTO.java` / `XxxAdaptor.java` | 同目录 `model/dto/`、`model/adaptor/`（可选，列表展示用） |
-| `XxxMapper.java` | 同目录 `mapper/XxxMapper.java` |
-| `XxxMapper.xml` | `resources/mapper/business/{module}/{business}/XxxMapper.xml` |
-| `XxxService.java` / `XxxServiceImpl.java` | 同目录 `service/(impl/)` |
-| `XxxController.java` | 同目录 `controller/XxxController.java` |
-
-### 5.2 接口契约
-
-| 方法 | 通道 | 入参 | 返回 |
-|---|---|---|---|
-| `pageList` | GET/POST 均可 | `offset`（默认 0）、`pagesize`（默认 10）、筛选项（状态默认 `-1`） | `Response<PageModel<XxxDTO>>` |
-| `load` | GET | `id` | `Response<Xxx>` |
-| `insert` | JSON Body | `Xxx` | `Response<String>` |
-| `delete` | JSON 裸数组 | `List<Integer> ids` | `Response<String>` |
-| `update` | JSON Body | `Xxx`（含 id） | `Response<String>` |
-
-### 5.3 核对要点
-
-- 全部方法 `@XxlSso`；方法顺序 `pageList / load / insert / delete / update`；Controller 不写业务规则。
-- Entity 字段与表一致；`Date` 加 `@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")`。
-- Mapper XML 显式 `resultMap` + `Base_Column_List`；`add_time/update_time` 用 `NOW()`；查询条件用 `<if>`。
-- 校验（必填、格式、唯一性）与错误文案走 `I18nUtil`；键维护在 `xxl-boot-api/src/main/resources/i18n/message_{zh,en}.properties`。
-- 更新时先按主键回查：记录不存在、必填缺失、不可变字段（如配置 Key）被修改都要拒绝。
-- 列表需要格式化时间或裁剪字段时加 DTO + Adaptor（参考 `ConfigDTO` / `ConfigAdaptor`）。
-
-后端范本：
-
-- `xxl-boot-api/src/main/java/com/xxl/boot/api/framework/controller/system/ConfigController.java`
-- `.../framework/service/impl/ConfigServiceImpl.java`
-- `.../framework/mapper/system/ConfigMapper.java`
-- `xxl-boot-api/src/main/resources/mapper/framework/system/ConfigMapper.xml`
-- `.../framework/model/entity/Config.java`、`model/dto/ConfigDTO.java`、`model/adaptor/ConfigAdaptor.java`
-
-## 六、菜单、权限与页面定位
-
-### 6.1 菜单 / 按钮 SQL
-
-```sql
-SET NAMES utf8mb4;
-
--- 菜单（type=1；url 同时充当路由 path 与页面定位 key）
-INSERT INTO `xxl_boot_resource` (`parent_id`,`name`,`type`,`permission`,`url`,`icon`,`order`,`status`,`visible`,`add_time`,`update_time`)
-VALUES (0, '{businessName}管理', 1, '{module}:{business}', '/{module}/{business}', '', 999, 0, 0, now(), now());
-SELECT @parentId := LAST_INSERT_ID();
-
--- 按钮（type=2）
-INSERT INTO `xxl_boot_resource` (`parent_id`,`name`,`type`,`permission`,`url`,`icon`,`order`,`status`,`visible`,`add_time`,`update_time`)
-VALUES (@parentId, '{businessName}新增', 2, '{module}:{business}:add', '', '', 1, 0, 0, now(), now()),
-       (@parentId, '{businessName}修改', 2, '{module}:{business}:edit', '', '', 2, 0, 0, now(), now()),
-       (@parentId, '{businessName}删除', 2, '{module}:{business}:remove', '', '', 3, 0, 0, now(), now());
-
--- 按钮 ID（多值插入 LAST_INSERT_ID 返回首行，自增连续）
-SELECT @btnAddId := LAST_INSERT_ID();
-SET @btnEditId = @btnAddId + 1, @btnDelId = @btnAddId + 2;
-
--- 授权（默认管理员 role_id=1）
-INSERT INTO `xxl_boot_role_res` (`role_id`,`res_id`,`add_time`,`update_time`)
-VALUES (1, @parentId, now(), now()),
-       (1, @btnAddId, now(), now()),
-       (1, @btnEditId, now(), now()),
-       (1, @btnDelId, now(), now());
-```
-
-### 6.2 页面定位
-
-- `loadView` 的模块 glob 为 `@/modules/**/index.tsx`，且只匹配 `{url}/index`：
-  - 菜单 `url='/{module}/{business}'` → `pages/index.tsx`；
-  - 子菜单 `url='/{module}/{business}/{sub}'` → `pages/{sub}/index.tsx`。
-- 局部组件（如 `pages/FormModal.tsx`）不会注册为路由，只能被页面 import；按 `pages/{Sub}/index.tsx` 分组的局部组件同样不会自动成为路由。
-- 页面定位只认 `modules/framework|business/**`，**无需改前端路由代码**。
-
-原则：权限校验优先走 `hasPermi`，与资源表 `permission` 一致：
-平台页用菜单级权限（`system:config`、`authz:user`、`tool:codegen`），业务页用 `{module}:{business}:add|edit|remove`；
-`hasRole('admin')` 仅用于超管专属入口。新菜单必须在 `xxl_boot_role_res` 授权，否则自定义角色即使有菜单也看不到操作按钮。
-
-## 七、枚举与字典
-
-| 能力 | 用法 | 说明 |
-|---|---|---|
-| 枚举选项 | `const statusOptions = useEnumOption('XxxStatusEnum')` | 每次加载一个枚举，TanStack Query 永久缓存 |
-| 表格筛选/展示 | `toValueEnum(statusOptions)` | 供 `ProColumns.valueEnum` |
-| 下拉选项 | `toSelectOptions(statusOptions)` | 供 `Select` / `ProFormSelect.options` |
-| 数据字典 | `dictApi.loadDictItem(type)` + `useEffect/useState` | 平台无 React 版 `useDict` |
-
-- 后端业务枚举放 `business/{module}/{business}/enums`，实现 `EnumTool.IEnum`；`framework/constant/enums` 只放平台内置枚举。
-- 新枚举统一命名为 `XxxStatusEnum`；平台存量 `OrgStatuEnum`、`UserStatuEnum`、`ResourceStatuEnum` 属于历史拼写，按实际类名使用。
-- 状态筛选需要“全部”时，由 ProTable 的空值语义处理，不要额外造 `-1` 选项；后端用默认值 `-1` 兜底。
-- 业务字段能落枚举/字典就不要硬编码数字与文案。
-
-## 八、i18n（React）
+### 6.12 i18n（React）
 
 - 文案文件：`src/i18n/locales/{zh,en}.json`；平台文案按业务域分区（`system.*`、`authz.*`、`tool.*`、`dashboard.*` 等），业务文案按 `business.{module}.{business}.*` 分区。
 - 页面统一 `import { t } from '@/i18n'`；`t()` 的 key 由 `zh.json` 推导为 `MessageKey`，先补文案再引用。
@@ -821,7 +879,7 @@ VALUES (1, @parentId, now(), now()),
 
 通用词优先复用 `common.*`（`add/edit/delete/status/requiredMsg/titleAdd/titleEdit/paginationTotal`）与 `common.noun.*`。
 
-## 九、代码生成器（React）
+## 7. 代码生成器
 
 后台「工具-代码生成」或接口：
 
@@ -833,7 +891,7 @@ POST /tool/codegen/createTable
 流程：`createTable` 建记录 → `update` 编辑字段（`queryType/htmlType/dictType/isQuery/isList/isInsert/isEdit/isRequired`）
 → `preview` 预览 / `batchGenCode?ids=...` 下载 zip。
 
-> 代码生成器页面本身是生成器控制台，不是标准 CRUD：分页键沿用后端 `pageSize`，弹窗为创建/预览两类，属于 4.4、4.5 的显式例外，不要套用标准模板。
+> 代码生成器页面本身是生成器控制台，不是标准 CRUD：分页键沿用后端 `pageSize`，弹窗为创建/预览两类，属于 §6.5、§6.6 的显式例外，不要套用标准模板。
 
 产物：
 
@@ -855,56 +913,53 @@ POST /tool/codegen/createTable
 | 未用导入 | 清理模板生成的冗余 `React` / 组件导入 |
 | 树表 | `tplCategory=tree` 生成 `treeList`（后端按 `parent_id` 组 `children`）；确认父子字段命名与表结构一致 |
 
-## 十、初始化与联调
+## 8. 校验清单
 
-- 数据库：按 `AGENTS.md`「SQL 执行规范」依次执行 `doc/db/tables_xxl_boot.sql` + `doc/db/tables_xxl_boot_modular_react.sql`。
-- 环境：Node 20+、JDK 17+、Maven 3.6+、Redis。
-- 数据源：`xxl-boot-api/src/main/resources/application.properties`（默认 `127.0.0.1:3306/xxl_boot`，`root/root_pwd`）；默认账号 `admin`。
-- 后端：`cd xxl-boot-api && mvn spring-boot:run`（8090）。
-- 前端：`cd xxl-boot-ui/xxl-boot-ui-react && npm i && npm run dev`（4000）。
-- 校验命令：
+**顺序固定：先过「设计原则」，再按分组核对实现细节。设计原则不过，其余项一律视为未通过。**
 
-```bash
-cd xxl-boot-api && mvn -q compile
-cd xxl-boot-ui/xxl-boot-ui-react && npm run type-check && npm run build
-```
+### 8.1 设计原则（见 AGENTS.md 第三节）
 
-## 十一、校验清单
+- [ ] 逐条对照 `AGENTS.md` 第三节「设计原则」自查通过；反向自查：本改动无过度设计（抽象 / 分层 / 配置多余），也无重复实现（同一职责多处代码）。
 
-**结构与命名**
+### 8.2 需求与落盘
 
-- [ ] 已加载 `xxl-boot-react`，未混用 Vue/单体写法。
-- [ ] 目录为 `business/{module}/{business}`，接口路径、菜单 url、权限标识一致。
-- [ ] 主页面为 `pages/index.tsx`；子页为 `pages/{Sub}/index.tsx`；局部弹窗平铺 `pages/*.tsx`。
+- [ ] `xxl-boot-spec/{yyyyMMdd}-{business}/` 已创建，`plan.md` 六大块与 SQL 已落盘并同步（模板见 `AGENTS.md` §8.1）。
+- [ ] 已加载 `xxl-boot-react`，未混用 Vue/单体写法（`AGENTS.md` §1.1）。
+- [ ] 目录为 `business/{module}/{business}`，接口路径、菜单 url、权限标识一致（§2.3、§4.2）。
+- [ ] 主页面为 `pages/index.tsx`；子页为 `pages/{Sub}/index.tsx`；局部弹窗平铺 `pages/*.tsx`（§6.2、§6.8）。
 
-**前端**
+### 8.3 后端与数据库
 
-- [ ] `types` 使用 `declare namespace API`（含 import 时用 `declare global`），实体字段与后端一致；查询用 `XxxQuery`，表单用 `XxxForm`。
-- [ ] `api` 以 `{business}Api` 导出，返回 `request<API.Response<API.PageModel<T>>>`；`pageList` 接收 `XxxQuery` 并在内部转换为 `offset/pagesize`；平台例外已按 4.4 核对。
-- [ ] 页面基于 `PageContainer + ProTable`；`request` 直接传 `params`，返回 `{ data, total, success }`，取 `res.data?.data/total`。
-- [ ] 页面按「页面状态 / 数据操作 / 表格“列”定义 / 数据列表渲染」分区；未重复写工具栏 `useStyles` 或包裹 div。
-- [ ] 表单用受控 `ModalForm`（`pages/FormModal.tsx`）；props 类型内联，禁止遮罩关闭（`mask: { closable: false }`），提交不回传只读字段，成功后 `reload`。
+- [ ] `mvn -q compile` 通过；方法顺序 `pageList/load/insert/delete/update`；全部 `@XxlSso`（§5.6）。
+- [ ] `pageList` 支持 `isQuery` 字段；Mapper XML 条件与 `pageListCount` 一致（§5.5）。
+- [ ] 校验、唯一性、友好提示齐全；错误文案走 `I18nUtil`（§5.4）。
+- [ ] Entity/DTO/Adaptor 与表字段一致；时间字段格式统一（§5.3）。
+- [ ] SQL 含 `SET NAMES utf8mb4;` 且执行后中文无乱码（`AGENTS.md` §8.3）。
+
+### 8.4 前端与 i18n
+
+- [ ] `types` 使用 `declare namespace API`（含 import 时用 `declare global`），实体字段与后端一致；查询用 `XxxQuery`，表单用 `XxxForm`（§6.4）。
+- [ ] `api` 以 `{business}Api` 导出，返回 `request<API.Response<API.PageModel<T>>>`；`pageList` 接收 `XxxQuery` 并在内部转换为 `offset/pagesize`；平台例外已按 §6.5 核对。
+- [ ] 页面基于 `PageContainer + ProTable`；`request` 直接传 `params`，返回 `{ data, total, success }`，取 `res.data?.data/total`（§6.6）。
+- [ ] 页面按「页面状态 / 数据操作 / 表格“列”定义 / 数据列表渲染」分区；未重复写工具栏 `useStyles` 或包裹 div（§6.6）。
+- [ ] 表单用受控 `ModalForm`（`pages/FormModal.tsx`）；props 类型内联，禁止遮罩关闭（`mask: { closable: false }`），提交不回传只读字段，成功后 `reload`（§6.7）。
 - [ ] 无 `ahooks` 等未安装依赖；无第二套请求/表格封装。
-- [ ] 组件为普通函数 + 显式 props；无 `React.FC`/`forwardRef`/`propTypes`/`defaultProps`。
-- [ ] `hasPermi` 与资源表 `permission` 一致（平台菜单级 / 业务按钮级）；`hasRole` 只用于超管专属入口；工具栏与行内操作都已控权。
-- [ ] 文案走 `t()`，按业务域分区 zh/en 成对；无硬编码中文。
-- [ ] `npm run type-check` 与 `npm run build` 通过。
+- [ ] 组件为普通函数 + 显式 props；无 `React.FC`/`forwardRef`/`propTypes`/`defaultProps`（§6.9）。
+- [ ] 文案走 `t()`，按业务域分区 zh/en 成对；无硬编码中文（§6.12、`AGENTS.md` §4.4）。
+- [ ] 注释符合 `AGENTS.md` §4.3：文件头含 `@author`，组件/API/核心分支注释齐全，无死代码（§6.10）。
+- [ ] `npm run type-check` 与 `npm run build` 通过（§2.4）。
 
-**后端**
+### 8.5 菜单与权限
 
-- [ ] `mvn -q compile` 通过；方法顺序 `pageList/load/insert/delete/update`；全部 `@XxlSso`。
-- [ ] `pageList` 支持 `isQuery` 字段；Mapper XML 条件与 `pageListCount` 一致。
-- [ ] 校验、唯一性、友好提示齐全；错误文案走 `I18nUtil`。
-- [ ] Entity/DTO/Adaptor 与表字段一致；时间字段格式统一。
+- [ ] 菜单/按钮已插库并在 `xxl_boot_role_res` 授权；菜单可见、页面能打开（§4.2）。
+- [ ] `hasPermi` 与资源表 `permission` 一致（平台菜单级 / 业务按钮级）；`hasRole` 只用于超管专属入口；工具栏与行内操作都已控权（§4.2）。
 
-**数据与联调**
+### 8.6 联调与交付
 
-- [ ] `plan.md` 六大块与 SQL 已落盘；SQL 含 `SET NAMES utf8mb4;` 且中文无乱码。
-- [ ] 菜单/按钮已插库并在 `xxl_boot_role_res` 授权；菜单可见、页面能打开。
-- [ ] 列表/新增/修改/删除/搜索可用；无权限按钮隐藏；空参数后端友好提示。
-- [ ] 注释符合 `AGENTS.md`：文件头含 `@author`，组件/API/核心分支注释齐全，无死代码。
+- [ ] 按 §2.4 启动服务：列表/新增/修改/删除/搜索可用；无权限按钮隐藏；空参数后端友好提示。
+- [ ] 无死代码、调试残留、测试数据。
 
-## 十二、参考文件
+## 9. 参考实现
 
 | 用途 | 路径 |
 |---|---|
